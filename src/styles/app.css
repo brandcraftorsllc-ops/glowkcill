@@ -1,0 +1,41 @@
+/* Additions on top of site.css (the reference site's compiled stylesheet). */
+
+/* Header slides down on load: y -80 -> 0, 0.4s, 0.4s delay, ease-out */
+@keyframes header-enter {
+  from { transform: translateY(-80px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.header-enter { animation: header-enter 0.4s cubic-bezier(0, 0, 0.58, 1) 0.4s both; }
+
+/* SVG stroke drawing (elements use pathLength="1") */
+@keyframes draw {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation-name: draw;
+  animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  animation-fill-mode: both;
+}
+
+/* Hero roofline breathing glow */
+@keyframes roof-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+.roof-breathe { animation: roof-breathe 4.5s cubic-bezier(0.42, 0, 0.58, 1) 2s infinite; }
+
+.reveal { will-change: opacity, transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal > span { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .header-enter, .draw, .roof-breathe, .glow-flicker, .marquee-track, .call-pulse, .neon-strip { animation: none !important; }
+  .draw { stroke-dashoffset: 0; opacity: 1; }
+  [style*='twinkle'], [style*='dot-drift'] { animation: none !important; }
+}
+
+/* Utilities used by the new gallery/video layout (not in the original stylesheet) */
+.scroll-mt-24 { scroll-margin-top: 6rem; }
+@media (min-width: 640px) { .sm\:w-\[500px\] { width: 500px; } }

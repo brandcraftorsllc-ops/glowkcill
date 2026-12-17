@@ -1,0 +1,47 @@
+{
+  "/": {
+    "title": "Custom Christmas & Permanent Exterior Lighting in Oklahoma City | Glow OKC Illuminations",
+    "meta": {
+      "viewport": "width=device-width, initial-scale=1",
+      "description": "Custom Christmas lighting and permanent exterior lighting across the Oklahoma City metro. Request a free quote from Glow OKC Illuminations.",
+      "og:title": "Custom Christmas & Permanent Exterior Lighting in Oklahoma City | Glow OKC Illuminations",
+      "og:description": "Custom Christmas lighting and permanent exterior lighting across the Oklahoma City metro. Request a free quote from Glow OKC Illuminations.",
+      "og:type": "website",
+      "og:image": "/images/photo-a.webp",
+      "twitter:card": "summary_large_image",
+      "base44-analytics": "on",
+      "base44-visitor-tracking": "on"
+    },
+    "canonical": null
+  },
+  "/christmas-lighting": {
+    "title": "Christmas Lighting in Oklahoma City | Glow OKC Illuminations",
+    "meta": {
+      "viewport": "width=device-width, initial-scale=1",
+      "description": "Custom Christmas lighting designed and installed around your roofline, trees and entrance. Free quotes in Oklahoma City, Edmond, Norman and Moore.",
+      "og:title": "Christmas Lighting in Oklahoma City | Glow OKC Illuminations",
+      "og:description": "Custom Christmas lighting designed and installed around your roofline, trees and entrance. Free quotes in Oklahoma City, Edmond, Norman and Moore.",
+      "og:type": "website",
+      "og:image": "/images/photo-b.webp",
+      "twitter:card": "summary_large_image",
+      "base44-analytics": "on",
+      "base44-visitor-tracking": "on"
+    },
+    "canonical": null
+  },
+  "/permanent-lighting": {
+    "title": "Permanent Exterior Lighting in Oklahoma City | Glow OKC Illuminations",
+    "meta": {
+      "viewport": "width=device-width, initial-scale=1",
+      "description": "Permanent exterior lighting installed along your roofline and controlled from your phone. Free quotes in Oklahoma City, Edmond, Norman and Moore.",
+      "og:title": "Permanent Exterior Lighting in Oklahoma City | Glow OKC Illuminations",
+      "og:description": "Permanent exterior lighting installed along your roofline and controlled from your phone. Free quotes in Oklahoma City, Edmond, Norman and Moore.",
+      "og:type": "website",
+      "og:image": "/images/photo-a.webp",
+      "twitter:card": "summary_large_image",
+      "base44-analytics": "on",
+      "base44-visitor-tracking": "on"
+    },
+    "canonical": null
+  }
+}
