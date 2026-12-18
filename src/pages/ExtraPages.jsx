@@ -7,7 +7,16 @@ import { PhotoGallery, Videos } from '../sections/home/Gallery';
 import { ReviewsBody } from '../sections/home/Reviews';
 import { ServiceArea } from '../sections/home/ProcessAreaFaq';
 import Contact from '../sections/home/Contact';
-import { extraPages, steps, homeFaq, christmasPage, permanentPage } from '../data/site';
+import {
+  extraPages,
+  homeFaq,
+  christmasPage,
+  permanentPage,
+  commercialPage,
+  landscapePage,
+  christmasSteps,
+  permanentSteps,
+} from '../data/site';
 
 function Cta() {
   const [interest, setInterest] = useState('');
@@ -51,7 +60,10 @@ export function ProcessPage() {
       <Seo path="/how-it-works" />
       <PageHero {...extraPages.process} />
       <PageSection id="process">
-        <StepsBlock steps={steps.steps} />
+        <StepsBlock {...christmasSteps} />
+      </PageSection>
+      <PageSection tone="alt">
+        <StepsBlock {...permanentSteps} />
       </PageSection>
       <ServiceArea />
       <Cta />
@@ -60,9 +72,11 @@ export function ProcessPage() {
 }
 
 const FAQ_GROUPS = [
-  { eyebrow: 'GENERAL', title: 'Good questions.', items: homeFaq },
+  { eyebrow: 'GENERAL', title: 'Straight answers.', items: homeFaq },
   { eyebrow: 'CHRISTMAS LIGHTING', title: christmasPage.faq.title, items: christmasPage.faq.items },
   { eyebrow: 'PERMANENT LIGHTING', title: permanentPage.faq.title, items: permanentPage.faq.items },
+  { eyebrow: 'COMMERCIAL LIGHTING', title: commercialPage.faq.title, items: commercialPage.faq.items },
+  { eyebrow: 'LANDSCAPE LIGHTING', title: landscapePage.faq.title, items: landscapePage.faq.items },
 ];
 
 export function FaqPage() {

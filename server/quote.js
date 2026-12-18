@@ -2,7 +2,14 @@
 // and by the Vercel serverless function (api/quote.js).
 import nodemailer from 'nodemailer';
 
-const SERVICES = ['Custom Christmas Lighting', 'Permanent Exterior Lighting', 'Both - not sure'];
+const SERVICES = [
+  'Custom Christmas Lighting',
+  'Permanent Exterior Lighting',
+  'Commercial Lighting',
+  'Landscape Lighting',
+  'Not sure / multiple services',
+];
+const PROPERTY_TYPES = ['Residential', 'Commercial'];
 const LIMITS = { name: 120, phone: 40, email: 200, location: 240, details: 600 };
 
 // Basic in-memory rate limit: 5 requests per 10 minutes per IP (per server instance).
@@ -31,6 +38,7 @@ export function validateQuote(body) {
     phone: clean(body.phone, LIMITS.phone),
     email: clean(body.email, LIMITS.email),
     location: clean(body.location, LIMITS.location),
+    propertyType: clean(body.property_type || body.propertyType, 40),
     details: clean(body.details, LIMITS.details),
     service: clean(body.service_interest, 60),
     consent: body.consent === true,
@@ -40,6 +48,7 @@ export function validateQuote(body) {
   if (data.phone.replace(/\D/g, '').length < 10) errors.phone = 'Enter a phone number we can reach you at.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = 'Enter a valid email address.';
   if (!data.location) errors.location = 'City or address helps us quote faster.';
+  if (!PROPERTY_TYPES.includes(data.propertyType)) errors.propertyType = 'Select residential or commercial.';
   if (!SERVICES.includes(data.service)) errors.service = "Pick the service you're interested in.";
   if (!data.consent) errors.consent = 'Please agree so we can reply.';
   return { data, errors };
@@ -80,6 +89,7 @@ export async function handleQuote(body, ip = 'unknown') {
     ['Phone', data.phone],
     ['Email', data.email],
     ['City or address', data.location],
+    ['Property type', data.propertyType],
     ['Service interest', data.service],
     ['Project details', data.details || '-'],
   ];

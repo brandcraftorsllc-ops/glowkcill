@@ -83,7 +83,7 @@ export default function Footer() {
             <h2 className={HEAD}>Service area</h2>
             <p className="mt-4 text-[14px] leading-[1.65] text-white/70">{SERVICE_AREA}</p>
             <p className="mt-2 text-[13px] leading-[1.65] text-white/45">
-              Christmas and permanent exterior lighting for homes across the metro.
+              Christmas, permanent, commercial and landscape lighting for homes and businesses across the metro.
             </p>
           </div>
         </div>

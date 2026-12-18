@@ -11,14 +11,14 @@ export default function Services() {
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-32 h-[420px] w-[420px] rounded-full bg-neon-red/10 blur-[130px]" />
       <div className="relative mx-auto max-w-[1240px] px-4 sm:px-6">
         <SectionHeading eyebrow={services.eyebrow} title={services.title} />
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:mt-14 lg:gap-8">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:mt-14 lg:gap-8">
           {services.cards.map((c, i) => (
             <Reveal
               as="article"
               key={c.id}
-              initial={fromState({ x: i === 0 ? -40 : 40 })}
+              initial={fromState({ y: 28 })}
               duration={0.7}
-              delay={i * 0.15}
+              delay={i * 0.1}
               ease={EASE.expo}
               className="card-night card-lift group relative overflow-hidden"
             >

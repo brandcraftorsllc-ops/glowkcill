@@ -24,13 +24,13 @@ const DOTS = [
 const TRUST_ICONS = ['check', 'sun', 'mapPin'];
 
 function RoofLine() {
-  const path = (d, delay, dur) => (
+  const path = (d, delay, dur, stroke = GOLD) => (
     <path
       className="draw"
       pathLength="1"
       d={d}
       fill="none"
-      stroke={GOLD}
+      stroke={stroke}
       strokeWidth="3"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -38,10 +38,23 @@ function RoofLine() {
     />
   );
   return (
-    <svg aria-hidden="true" viewBox="-20 -20 360 220" className="w-[210px] sm:w-[290px] lg:w-[350px]" style={{ filter: GLOW }}>
+    <svg aria-hidden="true" viewBox="-20 -20 360 220" className="w-[210px] sm:w-[290px] lg:w-[350px] roof-neon" style={{ filter: GLOW }}>
+      <defs>
+        <linearGradient id="roof-neon-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#2147FF">
+            <animate attributeName="stop-color" values="#2147FF;#A31FE0;#FF2B2B;#F7B63A;#2147FF" dur="6s" repeatCount="indefinite" begin="2s" />
+          </stop>
+          <stop offset="50%" stopColor="#F7B63A">
+            <animate attributeName="stop-color" values="#F7B63A;#2147FF;#A31FE0;#FF2B2B;#F7B63A" dur="6s" repeatCount="indefinite" begin="2s" />
+          </stop>
+          <stop offset="100%" stopColor="#A31FE0">
+            <animate attributeName="stop-color" values="#A31FE0;#FF2B2B;#F7B63A;#2147FF;#A31FE0" dur="6s" repeatCount="indefinite" begin="2s" />
+          </stop>
+        </linearGradient>
+      </defs>
       <g className="roof-breathe">
-        {path('M24 150 L160 36 L296 150', 0.15, 1.6)}
-        {path('M210 78 L210 48 L246 48 L246 108', 1.1, 0.8)}
+        {path('M24 150 L160 36 L296 150', 0.15, 1.6, 'url(#roof-neon-grad)')}
+        {path('M210 78 L210 48 L246 48 L246 108', 1.1, 0.8, 'url(#roof-neon-grad)')}
       </g>
     </svg>
   );
@@ -93,7 +106,7 @@ export default function Hero() {
           {...enter(0.5)}
           className="mt-7 font-heading text-[42px] font-extrabold leading-[1.04] tracking-[-0.02em] sm:text-[58px] lg:text-[82px]"
         >
-          {hero.headline} <span className="glow-flicker text-gold text-glow-gold">{hero.glowWord}</span>
+          {hero.headline} <span className="glow-flicker neon-glow-word">{hero.glowWord}</span>
         </Reveal>
         <Reveal as="p" {...enter(0.62)} className="mt-2 font-script text-[30px] leading-none text-white/90 md:text-[38px]">
           {hero.kicker}

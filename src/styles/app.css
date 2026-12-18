@@ -27,12 +27,48 @@
 }
 .roof-breathe { animation: roof-breathe 4.5s cubic-bezier(0.42, 0, 0.58, 1) 2s infinite; }
 
+/* Neon color cycle on the hero "GLOW" word */
+@keyframes neon-glow-cycle {
+  0%, 100% {
+    color: #F7B63A;
+    text-shadow:
+      0 0 8px rgba(247, 182, 58, 0.95),
+      0 0 22px rgba(247, 182, 58, 0.55),
+      0 0 42px rgba(33, 71, 255, 0.35);
+  }
+  25% {
+    color: #5B8CFF;
+    text-shadow:
+      0 0 8px rgba(33, 71, 255, 0.95),
+      0 0 22px rgba(33, 71, 255, 0.55),
+      0 0 42px rgba(163, 31, 224, 0.35);
+  }
+  50% {
+    color: #C45CFF;
+    text-shadow:
+      0 0 8px rgba(163, 31, 224, 0.95),
+      0 0 22px rgba(163, 31, 224, 0.55),
+      0 0 42px rgba(255, 43, 43, 0.3);
+  }
+  75% {
+    color: #FF5A5A;
+    text-shadow:
+      0 0 8px rgba(255, 43, 43, 0.9),
+      0 0 22px rgba(255, 43, 43, 0.5),
+      0 0 42px rgba(247, 182, 58, 0.3);
+  }
+}
+.neon-glow-word {
+  animation: neon-glow-cycle 6s ease-in-out 2s infinite;
+}
+
 .reveal { will-change: opacity, transform; }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal > span { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .header-enter, .draw, .roof-breathe, .glow-flicker, .marquee-track, .call-pulse, .neon-strip { animation: none !important; }
+  .header-enter, .draw, .roof-breathe, .glow-flicker, .neon-glow-word, .marquee-track, .call-pulse, .neon-strip { animation: none !important; }
   .draw { stroke-dashoffset: 0; opacity: 1; }
+  .roof-neon animate { display: none; }
   [style*='twinkle'], [style*='dot-drift'] { animation: none !important; }
 }
 

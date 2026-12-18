@@ -100,7 +100,7 @@ export default function Reviews() {
   );
 }
 
-/** Reviews carousel, or the "Be our first review" card while there are none. */
+/** Reviews carousel, or a soft invite to leave a review while the list is empty. */
 export function ReviewsBody() {
   return reviews.length === 0 ? (
           <div className="mx-auto mt-10 max-w-[560px]">

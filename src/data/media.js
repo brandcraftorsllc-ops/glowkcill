@@ -1,7 +1,6 @@
 // Photos and videos supplied by the client (Google Drive, Dec 2026).
 // Each photo has an 800px thumbnail and a 1600px full-size WebP in /public/images/gallery.
-// Categories are a best guess from the photos; change `category` freely
-// ('christmas' | 'permanent' | 'other').
+// Categories: 'christmas' | 'permanent' | 'commercial' | 'landscape'
 
 const p = (slug, category, alt, w = 800, h = 450) => ({
   src: `/images/gallery/${slug}-1600.webp`,
@@ -12,7 +11,7 @@ const p = (slug, category, alt, w = 800, h = 450) => ({
   alt,
 });
 
-const OMNI = (slug, alt, h = 600) => p(`other-${slug}`, 'other', alt, 800, h);
+const other = (slug, category, alt, h = 600) => p(`other-${slug}`, category, alt, 800, h);
 
 export const drivePhotos = [
   // Glow OKC drone photos
@@ -29,7 +28,7 @@ export const drivePhotos = [
   p('dji-0131', 'permanent', 'A farmhouse at sunset lit with blue roofline lights.'),
   p('dji-0132', 'permanent', 'A farmhouse at sunset with lights along the porch and roofline.'),
   p('dji-0133', 'permanent', 'Wide aerial view of a farmhouse at sunset with blue roofline lights.'),
-  p('dji-0134', 'permanent', 'Aerial night view of a home with warm white roofline lights and green accent lights.'),
+  p('dji-0134', 'permanent', 'Aerial night view of a home with warm white roofline lights and green accent lights on porch posts.'),
   p('dji-0135', 'permanent', 'Aerial night view of a neighborhood with a home outlined in warm white lights.'),
   p('dji-0137', 'permanent', 'Aerial night view of a home with warm white lights on every roof peak.'),
   p('dji-0138', 'permanent', 'A home with warm white roofline lights and green lights by the entrance.'),
@@ -57,34 +56,38 @@ export const drivePhotos = [
   p('dji-0173', 'christmas', 'Aerial view of a home with red and white roofline lights.'),
   p('dji-0174', 'christmas', 'A home outlined in red and white lights at night.'),
 
-  // "Other types of lighting" folder
-  OMNI('1', 'Trees uplit in pink and magenta at night.', 1067),
-  OMNI('13', 'String lights hung across a street at night.'),
-  OMNI('159', 'A commercial building lit in red, white and blue.'),
-  OMNI('162', 'An outdoor bar lit with color-changing accent lights.'),
-  OMNI('163', 'A building with color-changing roofline lights and string lights.'),
-  OMNI('166', 'A covered boat dock with blue accent lights at sunset.'),
-  OMNI('177', 'Deck steps lit with red and blue step lights.'),
-  OMNI('178', 'Trees uplit in red and white at night.'),
-  OMNI('179', 'A boat dock with red and blue lights reflected on the water.'),
-  OMNI('2', 'Close-up of warm white deck step lights.', 1067),
-  OMNI('design-255', 'A restaurant storefront with yellow roofline and awning lights.'),
-  OMNI('design-256', 'A restaurant patio and storefront with multicolor roofline lights.'),
-  OMNI('design-257', 'A restaurant storefront lit in blue.'),
-  OMNI('design-259', 'A restaurant storefront lit in red and white.'),
-  OMNI('design-260', 'A restaurant storefront lit in teal and green.'),
-  OMNI('design-261', 'A restaurant storefront lit in magenta.'),
-  OMNI('design-262', 'A restaurant patio and storefront lit in purple and blue.'),
-  OMNI('design-263', 'A restaurant storefront lit in purple.'),
-  OMNI('design-264', 'A restaurant storefront lit in green.'),
-  OMNI('design-265', 'A restaurant patio and storefront lit in blue and teal.'),
-  OMNI('design-268', 'A two-story white home with soffit lights at dusk.'),
-  OMNI('design-269', 'A two-story white home with warm white soffit lights.'),
-  OMNI('design-270', 'A two-story white home with red soffit lights.'),
-  OMNI('design-271', 'A two-story white home with green soffit lights.'),
-  OMNI('design-272', 'A two-story white home with magenta soffit lights.'),
-  OMNI('design-273', 'A two-story white home with green soffit lights at dusk.'),
-  OMNI('design-274', 'Side view of a two-story white home with warm white soffit lights.'),
+  // Landscape lighting
+  other('1', 'landscape', 'Trees uplit in pink and magenta at night.', 1067),
+  other('177', 'landscape', 'Deck steps lit with red and blue step lights.'),
+  other('178', 'landscape', 'Trees uplit in red and white at night.'),
+  other('2', 'landscape', 'Close-up of warm white deck step lights.', 1067),
+  other('166', 'landscape', 'A covered boat dock with blue accent lights at sunset.'),
+  other('179', 'landscape', 'A boat dock with red and blue lights reflected on the water.'),
+
+  // Commercial lighting
+  other('13', 'commercial', 'String lights hung across a street at night.'),
+  other('159', 'commercial', 'A commercial building lit in red, white and blue.'),
+  other('162', 'commercial', 'An outdoor bar lit with color-changing accent lights.'),
+  other('163', 'commercial', 'A building with color-changing roofline lights and string lights.'),
+  other('design-255', 'commercial', 'A restaurant storefront with yellow roofline and awning lights.'),
+  other('design-256', 'commercial', 'A restaurant patio and storefront with multicolor roofline lights.'),
+  other('design-257', 'commercial', 'A restaurant storefront lit in blue.'),
+  other('design-259', 'commercial', 'A restaurant storefront lit in red and white.'),
+  other('design-260', 'commercial', 'A restaurant storefront lit in teal and green.'),
+  other('design-261', 'commercial', 'A restaurant storefront lit in magenta.'),
+  other('design-262', 'commercial', 'A restaurant patio and storefront lit in purple and blue.'),
+  other('design-263', 'commercial', 'A restaurant storefront lit in purple.'),
+  other('design-264', 'commercial', 'A restaurant storefront lit in green.'),
+  other('design-265', 'commercial', 'A restaurant patio and storefront lit in blue and teal.'),
+
+  // Permanent soffit / architectural residential
+  other('design-268', 'permanent', 'A two-story white home with soffit lights at dusk.'),
+  other('design-269', 'permanent', 'A two-story white home with warm white soffit lights.'),
+  other('design-270', 'permanent', 'A two-story white home with red soffit lights.'),
+  other('design-271', 'permanent', 'A two-story white home with green soffit lights.'),
+  other('design-272', 'permanent', 'A two-story white home with magenta soffit lights.'),
+  other('design-273', 'permanent', 'A two-story white home with green soffit lights at dusk.'),
+  other('design-274', 'permanent', 'Side view of a two-story white home with warm white soffit lights.'),
 ];
 
 const v = (slug, title, orientation, extra = {}) => ({

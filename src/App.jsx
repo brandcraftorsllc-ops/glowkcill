@@ -6,6 +6,8 @@ import MobileCallButton from './components/MobileCallButton';
 import Home from './pages/Home';
 import ChristmasLighting from './pages/ChristmasLighting';
 import PermanentLighting from './pages/PermanentLighting';
+import CommercialLighting from './pages/CommercialLighting';
+import LandscapeLighting from './pages/LandscapeLighting';
 import { GalleryPage, ReviewsPage, ProcessPage, FaqPage, ContactPage } from './pages/ExtraPages';
 
 /** Scroll to top on page change, or to the #hash target when one is present. */
@@ -35,6 +37,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/christmas-lighting" element={<ChristmasLighting />} />
           <Route path="/permanent-lighting" element={<PermanentLighting />} />
+          <Route path="/commercial-lighting" element={<CommercialLighting />} />
+          <Route path="/landscape-lighting" element={<LandscapeLighting />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="/how-it-works" element={<ProcessPage />} />

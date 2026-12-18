@@ -3,7 +3,7 @@ import Button from './Button';
 import Icon from './Icons';
 import { contact, PHONE, PHONE_HREF } from '../data/site';
 
-const EMPTY = { name: '', phone: '', email: '', location: '', details: '', consent: false, website: '' };
+const EMPTY = { name: '', phone: '', email: '', location: '', propertyType: '', details: '', consent: false, website: '' };
 const FOCUS = 'focus:border-gold focus:shadow-[0_0_0_3px_rgba(247,182,58,0.15)]';
 
 export function validate(v, service) {
@@ -12,6 +12,7 @@ export function validate(v, service) {
   if (v.phone.replace(/\D/g, '').length < 10) e.phone = 'Enter a phone number we can reach you at.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = 'Enter a valid email address.';
   if (!v.location.trim()) e.location = 'City or address helps us quote faster.';
+  if (!v.propertyType) e.propertyType = 'Select residential or commercial.';
   if (!service) e.service = "Pick the service you're interested in.";
   if (!v.consent) e.consent = 'Please agree so we can reply.';
   return e;
@@ -83,7 +84,12 @@ export default function QuoteForm({ interest, setInterest }) {
       const res = await fetch('/api/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, service_interest: interest, elapsed: Date.now() - startedAt.current }),
+        body: JSON.stringify({
+          ...values,
+          property_type: values.propertyType,
+          service_interest: interest,
+          elapsed: Date.now() - startedAt.current,
+        }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setStatus('success');
@@ -125,7 +131,7 @@ export default function QuoteForm({ interest, setInterest }) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="card-night p-6 sm:p-8">
+    <form onSubmit={onSubmit} noValidate className="card-night relative p-6 sm:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <FloatingField id="name" label="Full name" value={values.name} onChange={set('name')} error={errors.name} autoComplete="name" />
         <FloatingField id="phone" label="Phone" type="tel" value={values.phone} onChange={set('phone')} error={errors.phone} autoComplete="tel" />
@@ -140,29 +146,56 @@ export default function QuoteForm({ interest, setInterest }) {
         />
       </div>
 
-      <div className="mt-4">
-        <label htmlFor="service" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
-          Service interest
-        </label>
-        <select
-          id="service"
-          name="service"
-          value={interest}
-          onChange={(e) => setInterest(e.target.value)}
-          aria-invalid={errors.service ? 'true' : undefined}
-          style={{ colorScheme: 'dark' }}
-          className={`w-full rounded-xl border bg-surface2 px-4 py-3.5 text-[15px] text-white outline-none transition-all ${FOCUS} ${
-            errors.service ? 'border-neon-red/60' : 'border-white/10'
-          }`}
-        >
-          <option value="">Choose one</option>
-          {contact.services.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-        {errors.service ? <p className="mt-1.5 text-[12px] text-neon-red">{errors.service}</p> : null}
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="propertyType" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
+            Property type
+          </label>
+          <select
+            id="propertyType"
+            name="propertyType"
+            value={values.propertyType}
+            onChange={set('propertyType')}
+            aria-invalid={errors.propertyType ? 'true' : undefined}
+            style={{ colorScheme: 'dark' }}
+            className={`w-full rounded-xl border bg-surface2 px-4 py-3.5 text-[15px] text-white outline-none transition-all ${FOCUS} ${
+              errors.propertyType ? 'border-neon-red/60' : 'border-white/10'
+            }`}
+          >
+            <option value="">Choose one</option>
+            {contact.propertyTypes.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+          {errors.propertyType ? <p className="mt-1.5 text-[12px] text-neon-red">{errors.propertyType}</p> : null}
+        </div>
+
+        <div>
+          <label htmlFor="service" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
+            Service interest
+          </label>
+          <select
+            id="service"
+            name="service"
+            value={interest}
+            onChange={(e) => setInterest(e.target.value)}
+            aria-invalid={errors.service ? 'true' : undefined}
+            style={{ colorScheme: 'dark' }}
+            className={`w-full rounded-xl border bg-surface2 px-4 py-3.5 text-[15px] text-white outline-none transition-all ${FOCUS} ${
+              errors.service ? 'border-neon-red/60' : 'border-white/10'
+            }`}
+          >
+            <option value="">Choose one</option>
+            {contact.services.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+          {errors.service ? <p className="mt-1.5 text-[12px] text-neon-red">{errors.service}</p> : null}
+        </div>
       </div>
 
       <div className="mt-4">

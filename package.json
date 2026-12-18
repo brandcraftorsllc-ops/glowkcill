@@ -15,7 +15,7 @@
     "@fontsource/montserrat": "^5.1.0",
     "@fontsource/mr-dafoe": "^5.1.0",
     "express": "^4.21.2",
-    "nodemailer": "^6.9.16",
+    "nodemailer": "^10.6.7",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.1"
