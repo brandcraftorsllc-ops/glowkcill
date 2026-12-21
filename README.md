@@ -7,7 +7,9 @@ A React + Vite rebuild of https://glowokcilluminations.base44.app: all 3 pages, 
 | `/` | Home |
 | `/christmas-lighting` | Christmas Lighting |
 | `/permanent-lighting` | Permanent Lighting |
-| `/gallery` | Full gallery: 73 photos (filters: All, Christmas, Permanent, Other Lighting) + 11 videos |
+| `/commercial-lighting` | Commercial Lighting |
+| `/landscape-lighting` | Landscape Lighting |
+| `/gallery` | Full gallery: 72 photos (filters: All, Christmas, Permanent, Commercial, Landscape) + 11 videos |
 | `/reviews` | Reviews |
 | `/how-it-works` | Process + service area |
 | `/faq` | All FAQs (general, Christmas, permanent) |
@@ -20,7 +22,9 @@ The first three pages copy the original site. The last five were added on reques
 The photos and videos come from the client's Google Drive folder and are listed in `src/data/media.js`:
 - Photos are in `public/images/gallery/` as `<name>-800.webp` (thumbnail) and `<name>-1600.webp` (full size, used in the lightbox).
 - Videos are in `public/videos/`, re-encoded to 720p H.264 (1–3 MB each, from 50–600 MB 4K originals). Each has a `.jpg` poster, and "Warm and Cozy" has English captions (`.vtt`). A video plays muted when 60% of it is visible, and there is a mute toggle.
-- Photo categories (Christmas or permanent) were judged by eye from each photo, so check them and change `category` in `media.js` if needed. The "Other types of lighting" folder is listed under **Other Lighting**. Those images carry the OMNI RGB Lights watermark.
+- Every drone (DJI) photo is a Glow OKC holiday install, so all of them are filed under **Christmas**.
+- Photos from the "Other types of lighting" folder are manufacturer example photos, not Glow OKC installs. They are marked `example: true` in `media.js` and show an "Example project" label on the site. The client asked for no OMNI branding, so the watermark was cropped out of each one (re-exported from the original PNGs).
+- Product facts on the service pages (specs, warranty, app features) come from the client's 2026 catalog, comparison chart and residential door hanger in the same folder.
 - The home page shows the first 9 photos of the selected filter, plus a "View full gallery" button. Inspection notes and assets are in [`reference/`](reference/README.md).
 
 ## Stack
@@ -40,7 +44,7 @@ src/
   sections/
     home/       Hero, Marquee, Services, Permanent, Gallery, Reviews, Process/ServiceArea/Faq, Contact
     shared/     StepsBlock, InnerPage (PageHero, PageSection, CardsBlock, GalleryGrid, FaqSplit, ContactSection, CrossLink)
-  pages/        Home, ChristmasLighting, PermanentLighting
+  pages/        Home, ServicePage (shared layout for the 4 service pages), ExtraPages
   data/site.js  all text, links, images, FAQs, SEO
   hooks/        useInView
 server/         Express server + shared quote handler

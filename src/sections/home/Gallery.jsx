@@ -5,6 +5,8 @@ import Lightbox from '../../components/Lightbox';
 import Reveal, { fromState } from '../../components/Reveal';
 import SectionHeading from '../../components/SectionHeading';
 import { gallery, galleryIntro, videos, FACEBOOK, HOME_GALLERY_LIMIT } from '../../data/site';
+import { inCategory } from '../../data/media';
+import { ExampleBadge } from '../shared/InnerPage';
 
 /** Responsive gallery image: 800px thumbnail with the 1600px file for large screens. */
 export function GalleryImg({ item, className, sizes = '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw' }) {
@@ -147,7 +149,7 @@ export function Videos({ layout = 'scroller' }) {
     <div id="videos" className="mt-14 scroll-mt-24">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h3 className="font-heading text-[21px] font-bold lg:text-[26px]">{galleryIntro.videoTitle}</h3>
-        <p className="text-[13px] text-white/45">Real installs from around the metro.</p>
+        <p className="text-[13px] text-white/45">{galleryIntro.videoNote}</p>
       </div>
       {layout === 'grid' ? (
         <div className="mt-5 columns-1 gap-4 sm:columns-2 lg:columns-3">
@@ -177,7 +179,7 @@ export function Videos({ layout = 'scroller' }) {
 export function PhotoGallery({ limit }) {
   const [filter, setFilter] = useState('all');
   const [index, setIndex] = useState(null);
-  const filtered = gallery.filter((g) => filter === 'all' || g.category === filter);
+  const filtered = gallery.filter((g) => inCategory(g, filter));
   const items = limit ? filtered.slice(0, limit) : filtered;
   const close = useCallback(() => setIndex(null), []);
   const prev = useCallback(() => setIndex((i) => (i === 0 ? items.length - 1 : i - 1)), [items.length]);
@@ -186,6 +188,7 @@ export function PhotoGallery({ limit }) {
   return (
     <>
       <Filters value={filter} onChange={setFilter} />
+      {items.some((g) => g.example) ? <p className="mt-4 max-w-[70ch] text-[13px] leading-[1.6] text-white/50">{galleryIntro.exampleNote}</p> : null}
       <div className="mt-8 columns-1 gap-4 sm:columns-2 lg:columns-3">
         {items.map((g, i) => (
           <Reveal
@@ -201,6 +204,7 @@ export function PhotoGallery({ limit }) {
             className="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-3xl border border-white/10"
           >
             <GalleryImg item={g} className="w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            {g.example ? <ExampleBadge /> : null}
             <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             <span className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 px-5 pb-5 text-left text-[13px] font-semibold uppercase tracking-[0.16em] text-gold opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
               View
