@@ -85,7 +85,9 @@ function Carousel() {
   );
 }
 
+// TODO(client): add Google reviews (data/site.js). Until then the home page shows nothing here.
 export default function Reviews() {
+  if (reviews.length === 0) return null;
   return (
     <section id="reviews" className="relative overflow-hidden bg-surface py-16 md:py-24 lg:py-32">
       <div

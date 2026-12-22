@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import Icon from '../../components/Icons';
+import Photo, { ExampleNote } from '../../components/Photo';
 import Reveal, { fromState, EASE } from '../../components/Reveal';
 import SectionHeading from '../../components/SectionHeading';
+import { photo } from '../../data/media';
 import { services } from '../../data/site';
 
 export default function Services() {
@@ -29,16 +31,13 @@ export default function Services() {
                 }`}
               />
               <div className="relative aspect-[4/3] overflow-hidden">
-                <img
-                  src={c.image}
-                  alt={c.alt}
-                  loading="lazy"
-                  width="1200"
-                  height="900"
+                <Photo
+                  item={c.photo}
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                 />
               </div>
               <div className="p-6 sm:p-8">
+                {photo(c.photo).isExample ? <ExampleNote className="mb-3" /> : null}
                 <h3 className="font-heading text-[21px] font-bold leading-[1.2] lg:text-[26px]">{c.title}</h3>
                 <p className="mt-3 max-w-[46ch] text-[16px] leading-[1.65] text-white/70">{c.text}</p>
                 <Link

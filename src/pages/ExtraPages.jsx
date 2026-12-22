@@ -1,39 +1,27 @@
 import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import Accordion from '../components/Accordion';
+import Icon from '../components/Icons';
+import PillTabs from '../components/PillTabs';
 import Seo from '../components/Seo';
-import SectionHeading from '../components/SectionHeading';
 import StepsBlock from '../sections/shared/StepsBlock';
-import { PageHero, PageSection, FaqSplit, ContactSection, CrossLink } from '../sections/shared/InnerPage';
-import { PhotoGallery, Videos } from '../sections/home/Gallery';
+import { CtaBand, PageHero, PageSection } from '../sections/shared/InnerPage';
+import { PhotoGallery } from '../sections/home/Gallery';
 import { ReviewsBody } from '../sections/home/Reviews';
-import { ServiceArea } from '../sections/home/ProcessAreaFaq';
+import { ServiceArea } from '../sections/home/ProcessArea';
 import Contact from '../sections/home/Contact';
-import {
-  extraPages,
-  homeFaq,
-  christmasPage,
-  permanentPage,
-  commercialPage,
-  landscapePage,
-  christmasSteps,
-  permanentSteps,
-} from '../data/site';
-
-function Cta() {
-  const [interest, setInterest] = useState('');
-  return <ContactSection {...extraPages.cta} interest={interest} setInterest={setInterest} />;
-}
+import { gallery } from '../data/media';
+import { extraPages, faqTabs, christmasSteps, permanentSteps, SERVICE_PARAMS } from '../data/site';
 
 export function GalleryPage() {
   return (
     <>
       <Seo path="/gallery" />
-      <PageHero {...extraPages.gallery} />
+      <PageHero {...extraPages.gallery.hero} />
       <PageSection id="gallery">
-        <SectionHeading eyebrow="PHOTOS" title="Browse by type." />
-        <PhotoGallery />
-        <Videos layout="grid" />
+        <PhotoGallery items={gallery} />
       </PageSection>
-      <Cta />
+      <CtaBand {...extraPages.gallery.cta} />
     </>
   );
 }
@@ -42,66 +30,68 @@ export function ReviewsPage() {
   return (
     <>
       <Seo path="/reviews" />
-      <PageHero {...extraPages.reviews} />
+      <PageHero {...extraPages.reviews.hero} />
       <PageSection id="reviews" tone="alt">
         <ReviewsBody />
       </PageSection>
-      <PageSection>
-        <CrossLink text="See the homes we've lit." label="View the gallery" to="/gallery" />
-      </PageSection>
-      <Cta />
+      <CtaBand {...extraPages.reviews.cta} />
     </>
   );
 }
 
+/** The only page with the full 01-05 steps. */
 export function ProcessPage() {
   return (
     <>
-      <Seo path="/how-it-works" />
-      <PageHero {...extraPages.process} />
+      <Seo path="/process" />
+      <PageHero {...extraPages.process.hero} />
       <PageSection id="process">
         <StepsBlock {...christmasSteps} />
       </PageSection>
       <PageSection tone="alt">
         <StepsBlock {...permanentSteps} />
       </PageSection>
-      <ServiceArea />
-      <Cta />
+      <CtaBand {...extraPages.process.cta} />
     </>
   );
 }
 
-const FAQ_GROUPS = [
-  { eyebrow: 'GENERAL', title: 'Straight answers.', items: homeFaq },
-  { eyebrow: 'CHRISTMAS LIGHTING', title: christmasPage.faq.title, items: christmasPage.faq.items },
-  { eyebrow: 'PERMANENT LIGHTING', title: permanentPage.faq.title, items: permanentPage.faq.items },
-  { eyebrow: 'COMMERCIAL LIGHTING', title: commercialPage.faq.title, items: commercialPage.faq.items },
-  { eyebrow: 'LANDSCAPE LIGHTING', title: landscapePage.faq.title, items: landscapePage.faq.items },
-];
-
 export function FaqPage() {
-  const all = FAQ_GROUPS.flatMap((g) => g.items).filter((f, i, arr) => arr.findIndex((x) => x.q === f.q) === i);
+  const [tab, setTab] = useState(faqTabs[0].id);
+  const active = faqTabs.find((t) => t.id === tab);
   return (
     <>
-      <Seo path="/faq" faq={all} />
-      <PageHero {...extraPages.faq} />
-      {FAQ_GROUPS.map((g, i) => (
-        <PageSection key={g.eyebrow} id={i === 0 ? 'faq' : undefined} tone={i % 2 ? 'alt' : 'night'}>
-          <FaqSplit {...g} />
-        </PageSection>
-      ))}
-      <Cta />
+      <Seo path="/faq" faq={faqTabs.flatMap((t) => t.items)} />
+      <PageHero {...extraPages.faq.hero} />
+      <PageSection id="faq" tone="alt">
+        <div className="mx-auto max-w-[860px]">
+          <PillTabs tabs={faqTabs} value={tab} onChange={setTab} label="Question topics" />
+          <div className="mt-8">
+            <Accordion key={tab} items={active.items} />
+          </div>
+          <p className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
+            {active.links.map((l) => (
+              <Link key={l.to} to={l.to} className="inline-flex items-center gap-2 text-[15px] font-semibold text-gold transition-colors hover:text-white">
+                {l.label}
+                <Icon name="arrowRight" className="h-4 w-4" />
+              </Link>
+            ))}
+          </p>
+        </div>
+      </PageSection>
+      <CtaBand {...extraPages.faq.cta} />
     </>
   );
 }
 
 export function ContactPage() {
-  const [interest, setInterest] = useState('');
+  const [params] = useSearchParams();
+  const requested = SERVICE_PARAMS[params.get('service')] || '';
   return (
     <>
       <Seo path="/contact" />
-      <Contact page interest={interest} setInterest={setInterest} />
-      <ServiceArea />
+      <Contact key={requested} initialService={requested} />
+      <ServiceArea note />
     </>
   );
 }

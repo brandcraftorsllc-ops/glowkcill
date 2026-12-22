@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Icon from './Icons';
+import { src, jpg } from '../data/media';
 
 const NAV_BTN =
   'absolute z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white transition-colors hover:border-gold hover:text-gold';
@@ -60,12 +61,18 @@ export default function Lightbox({ items, index, onClose, onPrev, onNext }) {
         <button type="button" onClick={onPrev} aria-label="Previous photo" className={`${NAV_BTN} left-2 sm:left-4`}>
           <Icon name="chevronLeft" className="h-5 w-5" />
         </button>
-        <img src={item.src} alt={item.alt} className="max-h-[78vh] w-auto max-w-full rounded-2xl object-contain" />
+        <picture className="contents">
+          <source type="image/webp" srcSet={src(item)} />
+          <img src={jpg(item) || src(item)} alt={item.caption} className="max-h-[78vh] w-auto max-w-full rounded-2xl object-contain" />
+        </picture>
         <button type="button" onClick={onNext} aria-label="Next photo" className={`${NAV_BTN} right-2 sm:right-4`}>
           <Icon name="chevronRight" className="h-5 w-5" />
         </button>
       </div>
-      <p className="px-6 pb-6 text-center text-[13px] text-white/50">{item.alt}</p>
+      <p className="px-6 pb-6 text-center text-[13px] leading-[1.6] text-white/60">
+        {item.caption}
+        {item.isExample ? <span className="block text-[12px] text-white/45">Example installation</span> : null}
+      </p>
     </div>
   );
 }

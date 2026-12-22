@@ -12,7 +12,7 @@ import { GalleryPage, ReviewsPage, ProcessPage, FaqPage, ContactPage } from './p
 
 /** Scroll to top on page change, or to the #hash target when one is present. */
 function ScrollManager() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   useEffect(() => {
     if (hash) {
       const el = document.getElementById(decodeURIComponent(hash.slice(1)));
@@ -22,7 +22,7 @@ function ScrollManager() {
       }
     }
     window.scrollTo(0, 0);
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
   return null;
 }
 
@@ -41,7 +41,8 @@ export default function App() {
           <Route path="/landscape-lighting" element={<LandscapeLighting />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/reviews" element={<ReviewsPage />} />
-          <Route path="/how-it-works" element={<ProcessPage />} />
+          <Route path="/process" element={<ProcessPage />} />
+          <Route path="/how-it-works" element={<Navigate to="/process" replace />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

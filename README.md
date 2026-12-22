@@ -1,31 +1,29 @@
-# Glow OKC Illuminations: React rebuild
+# GlowOKC Illuminations
 
-A React + Vite rebuild of https://glowokcilluminations.base44.app: all 3 pages, with content, layout, animations and the quote form.
+The GlowOKC Illuminations website: React + Vite, with an email quote form.
 
 | Route | Page |
 |---|---|
-| `/` | Home |
+| `/` | Home, with the short quote form |
 | `/christmas-lighting` | Christmas Lighting |
 | `/permanent-lighting` | Permanent Lighting |
 | `/commercial-lighting` | Commercial Lighting |
-| `/landscape-lighting` | Landscape Lighting |
-| `/gallery` | Full gallery: 72 photos (filters: All, Christmas, Permanent, Commercial, Landscape) + 11 videos |
+| `/landscape-lighting` | Landscape & Outdoor Living |
+| `/gallery` | 67 photos, filtered by type |
 | `/reviews` | Reviews |
-| `/how-it-works` | Process + service area |
-| `/faq` | All FAQs (general, Christmas, permanent) |
-| `/contact` | Free quote form + contact details |
+| `/process` | The full 01-05 steps (`/how-it-works` redirects here) |
+| `/faq` | General, Christmas and Permanent questions |
+| `/contact` | The full quote form. `?service=christmas`, `permanent`, `commercial` or `landscape` pre-selects the service |
 
-The first three pages copy the original site. The last five were added on request and are built from the site's existing copy and components. Header and footer navigation link to these pages. Unknown URLs redirect to `/`.
+Unknown URLs redirect to `/`. Open questions for the client are in [CLIENT_TODO.md](CLIENT_TODO.md).
 
-### Client photos and videos
+### Photos and videos
 
-The photos and videos come from the client's Google Drive folder and are listed in `src/data/media.js`:
-- Photos are in `public/images/gallery/` as `<name>-800.webp` (thumbnail) and `<name>-1600.webp` (full size, used in the lightbox).
-- Videos are in `public/videos/`, re-encoded to 720p H.264 (1–3 MB each, from 50–600 MB 4K originals). Each has a `.jpg` poster, and "Warm and Cozy" has English captions (`.vtt`). A video plays muted when 60% of it is visible, and there is a mute toggle.
-- Every drone (DJI) photo is a Glow OKC holiday install, so all of them are filed under **Christmas**.
-- Photos from the "Other types of lighting" folder are manufacturer example photos, not Glow OKC installs. They are marked `example: true` in `media.js` and show an "Example project" label on the site. The client asked for no OMNI branding, so the watermark was cropped out of each one (re-exported from the original PNGs).
-- Product facts on the service pages (specs, warranty, app features) come from the client's 2026 catalog, comparison chart and residential door hanger in the same folder.
-- The home page shows the first 9 photos of the selected filter, plus a "View full gallery" button. Inspection notes and assets are in [`reference/`](reference/README.md).
+Every photo is listed once in `src/data/media.js` with its category, caption and `isExample` flag. The originals are in the client's Google Drive folder.
+
+- **Christmas** (`public/assets/images/christmas`): the client's drone photos. All are seasonal installs, so never use them as permanent lighting. Made with `node scripts/optimize-christmas.mjs <folder>`.
+- **Permanent, commercial, landscape**: manufacturer photos with the logo cropped out, saved as `-clean.webp` and captioned "Example installation". Made with `node scripts/crop-logos/crop.mjs <folder>`. Never add the originals.
+- **Videos** (`public/assets/videos`): two brand videos (1080p, captions on Warm & Cozy) and the 10-second loop behind the Christmas hero.
 
 ## Stack
 
@@ -42,14 +40,15 @@ The photos and videos come from the client's Google Drive folder and are listed 
 src/
   components/   Header, Footer, Button, Accordion, Collapse, Lightbox, QuoteForm, Reveal, SectionHeading, Seo, Icons, ...
   sections/
-    home/       Hero, Marquee, Services, Permanent, Gallery, Reviews, Process/ServiceArea/Faq, Contact
-    shared/     StepsBlock, InnerPage (PageHero, PageSection, CardsBlock, GalleryGrid, FaqSplit, ContactSection, CrossLink)
-  pages/        Home, ServicePage (shared layout for the 4 service pages), ExtraPages
-  data/site.js  all text, links, images, FAQs, SEO
-  hooks/        useInView
+    home/       home page sections, plus the gallery grid and the Contact page body
+    shared/     StepsBlock, InnerPage (heroes, cards, photo tiles, FAQ, cross-sell, CTA band)
+  pages/        Home, one file per service page, ExtraPages (gallery, reviews, process, FAQ, contact)
+  data/         site.js (shared copy, FAQ, SEO), services.js (service pages), media.js (photos and videos)
+  hooks/        useInView, useMediaQuery
+scripts/        image crop and compression scripts
 server/         Express server + shared quote handler
 api/            Vercel serverless function
-public/images/  optimized images
+public/assets/  photos and videos
 ```
 
 ## Setup
@@ -96,18 +95,8 @@ Note: the rate limit is in memory, per server instance. On serverless it is best
 
 ## Editing content
 
-All copy lives in `src/data/site.js`. To add reviews, push `{ name, rating, text, platform: 'google' | 'facebook', date }` objects into `reviews`; the carousel replaces the empty state automatically. To add videos, push `{ title, facebookUrl }` objects into `videos`.
+Copy is in `src/data/site.js` and `src/data/services.js`. To add reviews, push `{ name, rating, text, platform: 'google' | 'facebook', date }` objects into `reviews`; the home page section then appears by itself.
 
-## QA summary
+`src/styles/site.css` is a precompiled stylesheet, not a Tailwind build. A utility class that is not already in it must be added to `src/styles/app.css`.
 
-- 3/3 pages built. At 1440px and 390px, the full-page height of each page matches the original exactly (to the pixel).
-- Functional checks pass: dropdown, mobile menu, accordions, gallery filters, lightbox (keyboard), form validation, error state, direct URLs, hash links, back/forward navigation, 404 redirect.
-- There are no runtime console errors. The only failed request is the expected `503` from `/api/quote`, because SMTP is not configured.
-- The production build succeeds.
-
-## Limitations
-
-- The original form posts to a private Base44 function, so its exact delivery target is unknown. Email over SMTP replaces it.
-- The original has no reviews and no videos yet. The rebuild shows the same empty state and placeholders.
-- Base44 platform extras (analytics, the "Made with Base44" badge) were left out.
-- The gallery filter's gold pill slides between the tabs with CSS. The original used a Framer Motion shared-layout animation, so the motion is very close but not identical.
+The service names in `src/data/site.js` and `server/quote.js` must match.

@@ -3,13 +3,13 @@ import { useLocation } from 'react-router-dom';
 import Icon from './Icons';
 import { PHONE_HREF } from '../data/site';
 
-/** Floating "Call" pill on phones; hides while the contact section is visible. */
+/** Floating "Call" pill on phones; hides while the quote form or the CTA band is visible. */
 export default function MobileCallButton() {
   const [hidden, setHidden] = useState(false);
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const el = document.getElementById('contact');
+    const el = document.querySelector('#contact, #cta');
     if (!el) return;
     const io = new IntersectionObserver(([e]) => setHidden(e.isIntersecting), { threshold: 0.15 });
     io.observe(el);

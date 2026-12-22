@@ -14,7 +14,7 @@ export default function Seo({ path, faq }) {
   const business = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    name: 'Glow OKC Illuminations',
+    name: 'GlowOKC Illuminations',
     telephone: PHONE_HREF.replace('tel:', ''),
     email: EMAIL,
     areaServed: SERVICE_AREA,
@@ -47,7 +47,7 @@ export default function Seo({ path, faq }) {
       <meta name="robots" content="index, follow" />
       {SITE_URL ? <link rel="canonical" href={url} /> : null}
       <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="Glow OKC Illuminations" />
+      <meta property="og:site_name" content="GlowOKC Illuminations" />
       <meta property="og:title" content={page.title} />
       <meta property="og:description" content={page.description} />
       <meta property="og:image" content={abs(page.image)} />

@@ -4,48 +4,53 @@ import Accordion from '../../components/Accordion';
 import Button from '../../components/Button';
 import Icon from '../../components/Icons';
 import Lightbox from '../../components/Lightbox';
-import QuoteForm from '../../components/QuoteForm';
+import Photo, { ExampleNote } from '../../components/Photo';
 import Reveal, { fromState } from '../../components/Reveal';
 import SectionHeading from '../../components/SectionHeading';
-import { GalleryImg } from '../home/Gallery';
-import { PHONE, PHONE_HREF, EMAIL } from '../../data/site';
+import { photo } from '../../data/media';
+import { PHONE, PHONE_HREF } from '../../data/site';
 
 const mount = (delay, y = 16) => ({ onMount: true, initial: fromState({ y }), duration: y === 10 ? 0.5 : 0.6, delay });
 
-export function PageHero({ eyebrow, title, intro, primary, secondary, image }) {
+/** Eyebrow, H1, intro and buttons shared by both hero layouts. */
+function HeroText({ eyebrow, title, intro, children }) {
   return (
-    <section className="relative overflow-hidden bg-night px-4 pb-14 pt-[120px] sm:px-6 md:pb-20 md:pt-[156px]">
+    <>
+      <Reveal as="p" {...mount(0, 10)} className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold sm:text-[13px]">
+        {eyebrow}
+      </Reveal>
+      <Reveal
+        as="h1"
+        {...mount(0.1)}
+        className="mt-4 max-w-[24ch] font-heading text-[32px] font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-[46px] lg:text-[52px]"
+      >
+        {title}
+      </Reveal>
+      <Reveal as="p" {...mount(0.2)} className="mt-5 max-w-[58ch] text-[16px] leading-[1.7] text-white/80 lg:text-[18px]">
+        {intro}
+      </Reveal>
+      {children ? (
+        <Reveal {...mount(0.3)} className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          {children}
+        </Reveal>
+      ) : null}
+    </>
+  );
+}
+
+/** Text hero, or text with a photo beside it when `image` (a photo name) is given. */
+export function PageHero({ image, children, ...text }) {
+  return (
+    <section className="relative overflow-hidden bg-night pb-14 pt-[120px] md:pb-20 md:pt-[156px]">
       <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-20 h-[420px] w-[420px] rounded-full bg-gold/10 blur-[130px]" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-10 h-[380px] w-[380px] rounded-full bg-neon-blue/10 blur-[130px]" />
-      <div className={`relative mx-auto max-w-[1240px] ${image ? 'grid items-center gap-10 lg:grid-cols-12 lg:gap-12' : ''}`}>
-        <div className={image ? 'lg:col-span-7' : undefined}>
-          <Reveal as="p" {...mount(0, 10)} className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold sm:text-[13px]">
-            {eyebrow}
-          </Reveal>
-          <Reveal
-            as="h1"
-            {...mount(0.1)}
-            className="mt-4 max-w-[22ch] font-heading text-[34px] font-extrabold leading-[1.05] tracking-[-0.02em] sm:text-[46px] lg:text-[56px]"
-          >
-            {title}
-          </Reveal>
-          <Reveal as="p" {...mount(0.2)} className="mt-5 max-w-[58ch] text-[16px] leading-[1.7] text-white/75 lg:text-[18px]">
-            {intro}
-          </Reveal>
-          <Reveal {...mount(0.3)} className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button href={primary.href} size="lg" className="w-full sm:w-auto">
-              {primary.label}
-            </Button>
-            {secondary ? (
-              <Button href={secondary.href} variant="ghost" size="lg" className="w-full sm:w-auto">
-                {secondary.label}
-              </Button>
-            ) : null}
-          </Reveal>
+      <div className={`relative mx-auto max-w-[1240px] px-4 sm:px-6 ${image ? 'grid items-center gap-10 lg:grid-cols-2 lg:gap-12' : ''}`}>
+        <div>
+          <HeroText {...text}>{children}</HeroText>
         </div>
         {image ? (
-          <Reveal {...mount(0.25, 24)} className="lg:col-span-5">
-            <Figure image={image} className="aspect-[4/3] lg:aspect-[4/5]" eager />
+          <Reveal {...mount(0.25, 24)}>
+            <Figure item={image} className="aspect-[4/3]" eager />
           </Reveal>
         ) : null}
       </div>
@@ -53,110 +58,34 @@ export function PageHero({ eyebrow, title, intro, primary, secondary, image }) {
   );
 }
 
-/** Photo with an optional "Example project" label (manufacturer example photos, not our own installs). */
-export function Figure({ image, className = '', eager = false }) {
+/** Full-width hero with a photo or video (`media`) behind the text. */
+export function FullHero({ media, note = false, children, ...text }) {
   return (
-    <figure className={`relative overflow-hidden rounded-3xl border border-white/10 ${className}`}>
-      <img
-        src={image.src}
-        alt={image.alt}
-        loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-        width="1200"
-        height="900"
-        className="h-full w-full object-cover"
-      />
-      {image.example ? <ExampleBadge /> : null}
+    <section className="relative flex min-h-[78svh] items-end overflow-hidden bg-night pb-14 pt-[120px] md:pb-20 md:pt-[156px]">
+      <div className="absolute inset-0">{media}</div>
+      <div aria-hidden="true" className="photo-shade pointer-events-none absolute inset-0" />
+      <div className="relative mx-auto w-full max-w-[1240px] px-4 sm:px-6">
+        <HeroText {...text}>{children}</HeroText>
+        {note ? <ExampleNote className="mt-6" /> : null}
+      </div>
+    </section>
+  );
+}
+
+/** Framed photo. Manufacturer photos get a small caption underneath. */
+export function Figure({ item, className = '', eager = false, sizes }) {
+  const p = photo(item);
+  return (
+    <figure>
+      <div className={`overflow-hidden rounded-3xl border border-white/10 ${className}`}>
+        <Photo item={p} eager={eager} sizes={sizes} className="h-full w-full object-cover" />
+      </div>
+      {p.isExample ? (
+        <figcaption>
+          <ExampleNote className="mt-2" />
+        </figcaption>
+      ) : null}
     </figure>
-  );
-}
-
-export function ExampleBadge() {
-  return (
-    <span className="pointer-events-none absolute left-3 top-3 z-[2] rounded-full bg-black/65 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/80 backdrop-blur">
-      Example project
-    </span>
-  );
-}
-
-/** Text on one side, a photo on the other. */
-export function IntroSplit({ eyebrow, title, body = [], image, flip = false }) {
-  return (
-    <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-      <div className={`lg:col-span-6 ${flip ? 'lg:order-2' : ''}`}>
-        <SectionHeading eyebrow={eyebrow} title={title} />
-        <div className="mt-6 space-y-4">
-          {body.map((t) => (
-            <p key={t.slice(0, 40)} className="max-w-[62ch] text-[16px] leading-[1.75] text-white/75">
-              {t}
-            </p>
-          ))}
-        </div>
-      </div>
-      {image ? (
-        <Reveal initial={fromState({ y: 24 })} duration={0.6} className={`lg:col-span-6 ${flip ? 'lg:order-1' : ''}`}>
-          <Figure image={image} className="aspect-[4/3]" />
-          {image.caption ? <p className="mt-3 text-[13px] leading-[1.6] text-white/45">{image.caption}</p> : null}
-        </Reveal>
-      ) : null}
-    </div>
-  );
-}
-
-/** Label / value specification list. */
-export function SpecGrid({ eyebrow, title, lead, items = [], note }) {
-  return (
-    <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-      <div className="lg:col-span-4">
-        <SectionHeading eyebrow={eyebrow} title={title} lead={lead} />
-      </div>
-      <div className="lg:col-span-8">
-        <dl className="divide-y divide-white/10 border-y border-white/10">
-          {items.map((it) => (
-            <div key={it.label} className="grid gap-1 py-4 sm:grid-cols-[190px_1fr] sm:gap-6">
-              <dt className="text-[12px] font-semibold uppercase tracking-[0.16em] text-gold">{it.label}</dt>
-              <dd className="text-[15px] leading-[1.65] text-white/80">{it.value}</dd>
-            </div>
-          ))}
-        </dl>
-        {note ? <p className="mt-4 text-[13px] leading-[1.6] text-white/45">{note}</p> : null}
-      </div>
-    </div>
-  );
-}
-
-/** Heading plus a list of short checkmarked lines. */
-export function Checklist({ eyebrow, title, lead, items = [] }) {
-  return (
-    <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-      <div className="lg:col-span-5">
-        <SectionHeading eyebrow={eyebrow} title={title} lead={lead} />
-      </div>
-      <ul className="grid content-start gap-3 lg:col-span-7">
-        {items.map((t) => (
-          <li key={t} className="card-night flex items-start gap-3 p-4 sm:p-5">
-            <Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-            <span className="text-[15px] leading-[1.65] text-white/80">{t}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** Short highlighted note with an optional link. */
-export function Callout({ title, text, link }) {
-  return (
-    <div className="card-night p-6 sm:p-10">
-      <h2 className="max-w-[28ch] font-heading text-[24px] font-bold leading-snug lg:text-[32px]">{title}</h2>
-      <p className="mt-4 max-w-[70ch] text-[16px] leading-[1.75] text-white/75">{text}</p>
-      {link ? (
-        <Link to={link.to} className="mt-6 inline-flex items-center gap-2 text-[15px] font-semibold text-gold transition-colors hover:text-white">
-          {link.label}
-          <Icon name="arrowRight" className="h-4 w-4" />
-        </Link>
-      ) : null}
-    </div>
   );
 }
 
@@ -168,77 +97,65 @@ export function PageSection({ id, tone = 'night', className = '', children }) {
   );
 }
 
-export function CardsBlock({ eyebrow, title, lead, cards = [], columns = 2 }) {
-  return (
-    <div>
-      <SectionHeading eyebrow={eyebrow} title={title} lead={lead} />
-      {cards.length ? (
-        <div className={`mt-10 grid gap-4 sm:gap-5 ${columns === 2 ? 'sm:grid-cols-2' : columns === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
-          {cards.map((c, i) => (
-            <Reveal key={c.title} initial={fromState({ y: 24 })} duration={0.5} delay={i * 0.08} margin="-60px" className="card-night p-6 sm:p-7">
-              <h3 className="font-heading text-[19px] font-bold leading-snug lg:text-[21px]">{c.title}</h3>
-              <p className="mt-2.5 text-[15px] leading-[1.7] text-white/65">{c.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
+const COLUMNS = { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-2 lg:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' };
 
-export function GalleryGrid({ eyebrow, title, lead, items: allItems, columns = 3, limit }) {
-  const items = limit ? allItems.slice(0, limit) : allItems;
-  const [index, setIndex] = useState(null);
-  const close = useCallback(() => setIndex(null), []);
-  const prev = useCallback(() => setIndex((i) => (i === 0 ? items.length - 1 : i - 1)), [items.length]);
-  const next = useCallback(() => setIndex((i) => (i === items.length - 1 ? 0 : i + 1)), [items.length]);
+/** Heading and a grid of short text cards; cards with an `icon` show it above the title. */
+export function CardsBlock({ title, lead, cards = [], columns = 2 }) {
   return (
     <div>
-      <SectionHeading eyebrow={eyebrow} title={title} lead={lead} />
-      <div className={`mt-8 grid gap-4 ${columns === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
-        {items.map((g, i) => (
-          <Reveal
-            as="button"
-            type="button"
-            key={g.src}
-            onClick={() => setIndex(i)}
-            aria-label={`View photo: ${g.alt}`}
-            initial={fromState({ scale: 0.97 })}
-            duration={0.45}
-            delay={(i % 3) * 0.05}
-            margin="-40px"
-            className="group relative block overflow-hidden rounded-3xl border border-white/10"
-          >
-            <GalleryImg
-              item={g}
-              className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            {g.example ? <ExampleBadge /> : null}
-            <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-            <span className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 px-5 pb-5 text-left text-[13px] font-semibold uppercase tracking-[0.16em] text-gold opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-              View
-            </span>
+      <SectionHeading title={title} lead={lead} />
+      <div className={`mt-10 grid gap-4 sm:gap-5 ${COLUMNS[columns]}`}>
+        {cards.map((c, i) => (
+          <Reveal key={c.title} initial={fromState({ y: 24 })} duration={0.5} delay={i * 0.06} margin="-60px" className="card-night p-6 sm:p-7">
+            {c.icon ? <Icon name={c.icon} className="mb-4 h-6 w-6 text-gold" /> : null}
+            <h3 className="font-heading text-[18px] font-bold leading-snug lg:text-[21px]">{c.title}</h3>
+            <p className="mt-2.5 text-[15px] leading-[1.7] text-white/65">{c.text}</p>
           </Reveal>
         ))}
       </div>
-      {limit && allItems.length > limit ? (
-        <div className="mt-8">
-          <Button to="/gallery" variant="outline" size="md">
-            View full gallery
-            <Icon name="arrowRight" className="h-4 w-4" />
-          </Button>
-        </div>
-      ) : null}
-      {index !== null ? <Lightbox items={items} index={index} onClose={close} onPrev={prev} onNext={next} /> : null}
     </div>
   );
 }
 
-export function FaqSplit({ eyebrow, title, items }) {
+/**
+ * Photo tiles that open in the lightbox.
+ * `photos` are short photo names. `grid` sets the layout, `tile` the shape of each tile (a string, or a function of the index).
+ */
+export function PhotoTiles({ photos, grid, tile = 'aspect-[4/3]', sizes, notes = false }) {
+  const items = photos.map(photo);
+  const [index, setIndex] = useState(null);
+  const n = items.length;
+  const close = useCallback(() => setIndex(null), []);
+  const prev = useCallback(() => setIndex((i) => (i + n - 1) % n), [n]);
+  const next = useCallback(() => setIndex((i) => (i + 1) % n), [n]);
+  return (
+    <>
+      <div className={grid}>
+        {items.map((g, i) => (
+          <div key={g.file} className="break-inside-avoid">
+            <button
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-label={`View photo: ${g.caption}`}
+              className={`group relative block w-full overflow-hidden rounded-3xl border border-white/10 ${typeof tile === 'function' ? tile(i) : tile}`}
+            >
+              <Photo item={g} sizes={sizes} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </button>
+            {notes && g.isExample ? <ExampleNote className="mt-2" /> : null}
+          </div>
+        ))}
+      </div>
+      {index !== null ? <Lightbox items={items} index={index} onClose={close} onPrev={prev} onNext={next} /> : null}
+    </>
+  );
+}
+
+export function FaqSplit({ title, items, children }) {
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
       <div className="lg:col-span-4">
-        <SectionHeading eyebrow={eyebrow} title={title} />
+        <SectionHeading title={title} />
+        {children}
       </div>
       <div className="lg:col-span-8">
         <Accordion items={items} />
@@ -247,56 +164,39 @@ export function FaqSplit({ eyebrow, title, items }) {
   );
 }
 
-export function ContactSection({ eyebrow, title, lead, interest, setInterest }) {
+/** One related-service link per page, just above the CTA band. */
+export function CrossSell({ text, label, to }) {
   return (
-    <section id="contact" className="relative overflow-hidden bg-[#0D0D12] py-16 md:py-24">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 left-1/2 h-[520px] w-[720px] -translate-x-1/2 rounded-full bg-gold/12 blur-[150px]"
-      />
-      <div className="relative mx-auto max-w-[1240px] px-4 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
-            <SectionHeading eyebrow={eyebrow} title={title} lead={lead} />
-            <div className="mt-8 space-y-5">
-              <a href={PHONE_HREF} className="group block">
-                <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">
-                  <Icon name="phone" className="h-3.5 w-3.5 text-gold" />
-                  Call or text
-                </span>
-                <span className="mt-1.5 block font-heading text-[30px] font-extrabold leading-none text-gold transition-colors group-hover:text-white sm:text-[38px]">
-                  {PHONE}
-                </span>
-              </a>
-              <a href={`mailto:${EMAIL}`} className="group flex items-start gap-3">
-                <Icon name="mail" className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-                <span>
-                  <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">Email</span>
-                  <span className="mt-0.5 block break-all text-[15px] text-white/80 transition-colors group-hover:text-white">{EMAIL}</span>
-                </span>
-              </a>
-            </div>
-          </div>
-          <div className="lg:col-span-7">
-            <QuoteForm interest={interest} setInterest={setInterest} />
-          </div>
-        </div>
-      </div>
-    </section>
+    <div className="mx-auto max-w-[1240px] px-4 pb-14 sm:px-6 md:pb-20">
+      <Link to={to} className="card-night card-lift group flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <p className="max-w-[46ch] font-heading text-[18px] font-bold leading-snug lg:text-[22px]">{text}</p>
+        <span className="inline-flex shrink-0 items-center gap-2 text-[15px] font-semibold text-gold">
+          {label}
+          <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+        </span>
+      </Link>
+    </div>
   );
 }
 
-export function CrossLink({ text, label, to }) {
+/** Slim call-to-action band. `service` (christmas | permanent | commercial | landscape) is pre-selected on the Contact form. */
+export function CtaBand({ title, text, service, button = 'Get a Free Quote' }) {
   return (
-    <Link
-      to={to}
-      className="card-night card-lift group flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8"
-    >
-      <p className="font-heading text-[20px] font-bold leading-snug lg:text-[26px]">{text}</p>
-      <span className="inline-flex shrink-0 items-center gap-2 text-[15px] font-semibold text-gold">
-        {label}
-        <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-      </span>
-    </Link>
+    <section id="cta" className="border-t border-white/10 bg-[#0D0D12] py-10 md:py-14">
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 className="font-heading text-[24px] font-extrabold leading-[1.15] tracking-[-0.015em] md:text-[30px]">{title}</h2>
+          <p className="mt-2 text-[15px] leading-[1.7] text-white/70">{text}</p>
+        </div>
+        <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+          <Button to={service ? `/contact?service=${service}` : '/contact'} size="lg">
+            {button}
+          </Button>
+          <Button href={PHONE_HREF} variant="ghost" size="lg">
+            Call {PHONE}
+          </Button>
+        </div>
+      </div>
+    </section>
   );
 }

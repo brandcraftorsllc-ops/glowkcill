@@ -28,6 +28,10 @@ app.post('/api/quote', async (req, res) => {
 app.all('/api/*', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
 if (fs.existsSync(dist)) {
+  // Photos and videos keep the same file name when they change, so they are not cached as immutable.
+  app.use('/assets/images', express.static(path.join(dist, 'assets/images'), { maxAge: '7d' }));
+  app.use('/assets/videos', express.static(path.join(dist, 'assets/videos'), { maxAge: '7d' }));
+  app.get('/how-it-works', (_req, res) => res.redirect(301, '/process'));
   app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
   app.use(express.static(dist, { maxAge: '1h' }));
   // SPA fallback for page routes only; missing files (paths with an extension) get a real 404.

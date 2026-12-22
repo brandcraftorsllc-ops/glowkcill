@@ -22,7 +22,7 @@ export default function Footer() {
           <div className="lg:col-span-4">
             <img
               src="/images/logo.png"
-              alt="Glow OKC Illuminations logo"
+              alt="GlowOKC Illuminations logo"
               className="h-[120px] w-auto drop-shadow-[0_0_25px_rgba(247,182,58,0.25)]"
               width="1254"
               height="1254"
@@ -88,7 +88,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-12 border-t border-white/10 pt-6">
-          <p className="text-[12px] text-white/45">© 2026 Glow OKC Illuminations.</p>
+          <p className="text-[12px] text-white/45">© 2026 GlowOKC Illuminations.</p>
         </div>
       </div>
     </footer>

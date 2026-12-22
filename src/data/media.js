@@ -1,128 +1,129 @@
 // Photos and videos supplied by the client (Google Drive, Dec 2026).
-// Each photo has an 800px thumbnail and a full-size WebP in /public/images/gallery.
 //
-// category: 'christmas' | 'permanent' | 'commercial' | 'landscape'
-// also:     extra categories the photo should appear under (e.g. a storefront roofline is commercial AND permanent)
-// example:  true for photos from the "Other types of lighting" folder (manufacturer product photos, not Glow OKC
-//           installs). They are labeled "Example project" on the site. The manufacturer watermark was cropped out
-//           of these at the client's request (originals: Drive > Other types of lighting).
+// `gallery` is the single source for every photo on the site: { file, category, caption, isExample }
+//   file       path under /public/assets/images
+//   category   'christmas' | 'permanent' | 'commercial' | 'landscape' (landscape includes docks, steps and bistro)
+//   caption    only what is visible in the photo; also used as the alt text
+//   isExample  true for manufacturer photos (not GlowOKC installs). The lightbox shows "Example installation".
+//
+// Every DJI drone photo is a seasonal C9 install, so it is always 'christmas'. Never use one as permanent lighting.
+// Manufacturer photos are the "-clean" files made by scripts/crop-logos. Never add the originals.
+// TODO(client): confirm the manufacturer allows logo removal on its marketing photos before launch.
 
-const p = (slug, category, alt, extra = {}) => ({
-  src: `/images/gallery/${slug}-1600.webp`,
-  thumb: `/images/gallery/${slug}-800.webp`,
-  w: 800,
-  h: 450,
-  category,
-  alt,
-  ...extra,
-});
+const xmas = (n, caption) => ({ file: `christmas/DJI_0${n}.webp`, category: 'christmas', caption, isExample: false });
+const example = (category) => (slug, caption, size = {}) => ({ file: `${category}/${slug}-clean.webp`, category, caption, isExample: true, ...size });
+const permanent = example('permanent');
+const commercial = example('commercial');
+const landscape = example('landscape');
+const PORTRAIT = { w: 1337, h: 1782 };
 
-const ex = (slug, category, alt, h, extra = {}) => p(`other-${slug}`, category, alt, { w: 800, h, example: true, ...extra });
+export const gallery = [
+  xmas(175, 'Two-story home, red, white and teal C9 lights on every roofline'),
+  xmas(150, 'Home with white roofline bulbs and green lights on the garage'),
+  xmas(130, 'Farmhouse at dusk with blue and white C9 lights along the roof and porch'),
+  xmas(144, 'One-story home, multicolor C9 lights with a tree lit green'),
+  xmas(156, 'Large home from above, cool white C9 lights'),
+  xmas(152, 'Red and white rooflines, green garage lights and a tree wrapped in red'),
+  xmas(161, 'Two-story home, purple C9 lights'),
+  xmas(137, 'Warm white roof peaks with green-wrapped porch columns'),
+  xmas(163, 'Two-story home, red and white C9 lights'),
+  xmas(148, 'Ranch home, red, white and teal lights on the roofline and front walk'),
+  xmas(154, 'Two neighboring homes, one in blue and one in red and white'),
+  xmas(131, 'Farmhouse and outbuilding at sunset, blue and white C9 lights'),
+  xmas(132, 'Farmhouse gable and porch with blue and white lights at sunset'),
+  xmas(133, 'Farmhouse under a wide sunset sky, blue and white C9 lights'),
+  xmas(134, 'Warm white home from above, neighborhood lights behind it'),
+  xmas(135, 'Warm white rooflines and a green-lit entry, seen from the corner'),
+  xmas(136, 'Warm white home with green-wrapped columns, wide view'),
+  xmas(138, 'Warm white rooflines seen from over the driveway'),
+  xmas(139, 'Close-up of white bulbs following a roof edge'),
+  xmas(140, 'Close-up of warm white bulbs on two roof peaks'),
+  xmas(141, 'Roof corner in white bulbs above a green-wrapped trunk'),
+  xmas(142, 'Roof valley lined with white bulbs, green-wrapped trunks below'),
+  xmas(143, 'Two white rooflines meeting above green-wrapped trunks'),
+  xmas(145, 'Multicolor rooflines and a green-lit tree from high above'),
+  xmas(146, 'Brick home, red rooflines and a warm white front walk'),
+  xmas(147, 'Brick home in red with a lit walkway, seen from the street'),
+  xmas(151, 'White rooflines, green garage lights and a lit entry arch'),
+  xmas(157, 'Three-car home in cool white, seen from the front corner'),
+  xmas(158, 'Overhead view of cool white lights tracing every roofline'),
+  xmas(160, 'Front of a large home with cool white lights on each gable'),
+  xmas(164, 'Red and white two-story home, seen from down the drive'),
+  xmas(165, 'Red and white rooflines on a two-story home, front view'),
+  xmas(166, 'Red, white and blue rooflines with a purple glow on the gables'),
+  xmas(167, 'Red, white and blue gables above a lit garage'),
+  xmas(168, 'White rooflines with lit red decorations in the yard'),
+  xmas(170, 'Red, green and white C9 lights on three gables'),
+  xmas(171, 'Multicolor C9 lights on steep front gables'),
+  xmas(172, 'Red and white rooflines with a warm lit entry'),
+  xmas(173, 'Tall front gables outlined in red and white'),
+  xmas(174, 'Red and white gables with purple lights on the porch'),
 
-// Glow OKC's own work. Every drone photo in the Drive folder is a holiday (Christmas) install.
-export const glowPhotos = [
-  p('dji-0144', 'christmas', 'Aerial view of a home with multicolor roofline lights and a green-lit palm tree in the front yard.'),
-  p('dji-0175', 'christmas', 'Aerial view of a large home outlined in red, white and blue holiday lights.'),
-  p('dji-0156', 'christmas', 'Aerial view of a large home with cool white holiday lights on every roofline.'),
-  p('dji-0152', 'christmas', 'Red and white roofline lights, green garage lights and a tree wrapped in red lights, with an inflatable snowman.'),
-  p('dji-0161', 'christmas', 'Two-story home outlined in purple holiday lights.'),
-  p('dji-0137', 'christmas', 'Warm white lights on every roof peak, with front columns wrapped in green.'),
-  p('dji-0163', 'christmas', 'Two-story home with red and white roofline lights.'),
-  p('dji-0148', 'christmas', 'Ranch home with red, white and blue lights along the roofline and front walk.'),
-  p('dji-0154', 'christmas', 'Two neighboring homes: one lit in blue, the other in red and white with green garage lights.'),
-  p('dji-0130', 'christmas', 'Farmhouse at dusk with blue C9 lights along the roofline and porch.'),
-  p('dji-0131', 'christmas', 'Farmhouse at sunset with blue roofline lights.'),
-  p('dji-0132', 'christmas', 'Farmhouse porch and gable outlined in blue lights at sunset.'),
-  p('dji-0133', 'christmas', 'Wide view of a farmhouse with blue roofline lights under a sunset sky.'),
-  p('dji-0134', 'christmas', 'Warm white roofline lights with green-wrapped columns, neighbors lit in the background.'),
-  p('dji-0135', 'christmas', 'Warm white roofline lights with green-wrapped columns at the entry.'),
-  p('dji-0136', 'christmas', 'Home with warm white roofline lights and green-wrapped columns by the front door.'),
-  p('dji-0138', 'christmas', 'Warm white roofline lights, shot from above the driveway.'),
-  p('dji-0139', 'christmas', 'Close-up from above: evenly spaced white bulbs following a roof edge.'),
-  p('dji-0140', 'christmas', 'Close-up of warm white lights on the roof peaks with green-wrapped columns below.'),
-  p('dji-0141', 'christmas', 'Close-up of white roofline lights and a tree trunk wrapped in green.'),
-  p('dji-0142', 'christmas', 'Roof valley lined with white bulbs above green-wrapped tree trunks.'),
-  p('dji-0143', 'christmas', 'Two roof lines meeting in white bulbs above green-wrapped trees.'),
-  p('dji-0145', 'christmas', 'Aerial view of a home with multicolor roofline lights and a lit tree.'),
-  p('dji-0146', 'christmas', 'Brick home with red roofline lights and warm white lights along the front walk.'),
-  p('dji-0147', 'christmas', 'Brick home with red roofline lights and a lit walkway, seen from the street.'),
-  p('dji-0150', 'christmas', 'Two-story home with white roofline lights and green lights on the garage.'),
-  p('dji-0151', 'christmas', 'White roofline lights with green lights on the garage.'),
-  p('dji-0157', 'christmas', 'Large home with cool white lights tracing every roofline.'),
-  p('dji-0158', 'christmas', 'Overhead view of a large home outlined in cool white lights.'),
-  p('dji-0160', 'christmas', 'Front of a large home with cool white lights on every gable.'),
-  p('dji-0164', 'christmas', 'Two-story home with red and white roofline lights.'),
-  p('dji-0165', 'christmas', 'Red and white roofline lights on a two-story home, seen from the yard.'),
-  p('dji-0166', 'christmas', 'Home with purple, pink and white roofline lights.'),
-  p('dji-0167', 'christmas', 'Purple, pink and white roofline lights on a home with a lit garage.'),
-  p('dji-0168', 'christmas', 'Home with white roofline lights and an inflatable in the yard.'),
-  p('dji-0170', 'christmas', 'Home with green, red and white roofline lights.'),
-  p('dji-0171', 'christmas', 'Home with multicolor roofline lights and a lit tree in the yard.'),
-  p('dji-0172', 'christmas', 'Home with red and white roofline lights and a lit tree by the entry.'),
-  p('dji-0173', 'christmas', 'Aerial view of a home with red and white roofline lights.'),
-  p('dji-0174', 'christmas', 'Home outlined in red and white lights at night.'),
+  permanent('design-268', 'White board-and-batten building, warm white roofline lights at dusk'),
+  permanent('design-269', 'The same white building in a soft yellow-green'),
+  permanent('design-270', 'The same white building in red'),
+  permanent('design-271', 'White board-and-batten building in green'),
+  permanent('design-272', 'White board-and-batten building in magenta'),
+  permanent('design-273', 'White board-and-batten building in emerald green, wider view'),
+  permanent('design-274', 'The same building in daylight with the lights off'),
+  permanent('159', 'Storefront lit red on one side and blue on the other'),
+
+  commercial('design-256', 'Restaurant corner and patio, white and blue roofline'),
+  commercial('design-257', 'Restaurant corner and patio, blue roofline'),
+  commercial('design-259', 'Restaurant seen across the parking lot, red and white roofline'),
+  commercial('design-262', 'Restaurant corner and patio, purple roofline'),
+  commercial('design-265', 'Restaurant corner and patio, teal roofline'),
+  commercial('design-255', 'Storefront close-up in warm yellow'),
+  commercial('design-260', 'Storefront close-up in teal'),
+  commercial('design-261', 'Storefront close-up in pink'),
+  commercial('design-263', 'Storefront close-up in purple'),
+  commercial('design-264', 'Storefront close-up in green'),
+
+  landscape('178', 'Trees uplit in white and red'),
+  landscape('1', 'Tall trees uplit in purple', PORTRAIT),
+  landscape('2', 'Deck steps with warm white lights in the treads', PORTRAIT),
+  landscape('177', 'Deck steps with red, white and blue lights'),
+  landscape('162', 'Stone wall with a color-fade strip under the cap'),
+  landscape('166', 'Dock and boathouse in blue at sunset'),
+  landscape('179', 'Dock and boathouse in red and blue at night'),
+  landscape('163', 'Patio with string lights and a lit roofline'),
+  landscape('13', 'String lights crossing above a street'),
 ];
 
-// Product example photos from the "Other types of lighting" folder (watermark cropped).
-export const examplePhotos = [
-  // Permanent architectural, residential
-  ex('design-269', 'permanent', 'Two-story farmhouse with warm white permanent lights under the eaves at dusk.', 523),
-  ex('design-270', 'permanent', 'The same farmhouse with the permanent lights set to red.', 523),
-  ex('design-271', 'permanent', 'The same farmhouse with the permanent lights set to green.', 523),
-  ex('design-272', 'permanent', 'The same farmhouse with the permanent lights set to magenta.', 523),
-  ex('design-268', 'permanent', 'Farmhouse at dusk with the permanent lights in soft white.', 523),
-  ex('design-273', 'permanent', 'Farmhouse with the permanent lights in green at dusk.', 523),
-  ex('design-274', 'permanent', 'Farmhouse in daylight: the permanent light track is hard to see under the eaves.', 523),
+const byFile = new Map(gallery.map((g) => [g.file, g]));
 
-  // Commercial: restaurant roofline (permanent system), bistro, buildings
-  ex('design-255', 'commercial', 'Restaurant parapet lit in yellow with a permanent roofline system.', 523, { also: ['permanent'] }),
-  ex('design-260', 'commercial', 'The same restaurant parapet set to teal and green.', 523, { also: ['permanent'] }),
-  ex('design-261', 'commercial', 'The same restaurant parapet set to magenta.', 523, { also: ['permanent'] }),
-  ex('design-256', 'commercial', 'Restaurant corner and patio with the roofline in mixed colors.', 523, { also: ['permanent'] }),
-  ex('design-257', 'commercial', 'Restaurant corner and patio with the roofline lit blue.', 523),
-  ex('design-259', 'commercial', 'Restaurant roofline in red and white, seen across the parking lot.', 523),
-  ex('design-262', 'commercial', 'Restaurant roofline and patio in purple.', 523),
-  ex('design-263', 'commercial', 'Restaurant parapet in purple above yellow awnings.', 523),
-  ex('design-264', 'commercial', 'Restaurant parapet in green above yellow awnings.', 523),
-  ex('design-265', 'commercial', 'Restaurant roofline and patio in light blue.', 523),
-  ex('159', 'commercial', 'Office building lit red, white and blue along the roofline and awnings.', 523),
-  ex('163', 'commercial', 'Event building with blue-to-purple roofline lights and bistro strands over the patio.', 521),
-  ex('13', 'commercial', 'Bistro lights strung across a downtown street at night.', 490),
+/** Look up gallery photos by short name, e.g. photo('christmas/DJI_0175') or photo('permanent/design-268-clean'). */
+export function photo(name) {
+  const item = byFile.get(`${name}.webp`);
+  if (!item) throw new Error(`Unknown photo: ${name}`);
+  return item;
+}
 
-  // Landscape and hardscape
-  ex('1', 'landscape', 'Stand of trees uplit in magenta.', 926),
-  ex('178', 'landscape', 'Trees uplit in white with red accents.', 508),
-  ex('2', 'landscape', 'Warm white lights set into deck stairs.', 936),
-  ex('177', 'landscape', 'Deck stairs with red, white and blue step lights.', 517),
-  ex('162', 'landscape', 'Stone wall with color-changing under-cap lighting.', 523),
-  ex('166', 'landscape', 'Boathouse with blue roofline lights and a lit dock at sunset.', 523),
-  ex('179', 'landscape', 'Dock lit red and blue, reflected in the water.', 523),
-];
+export const src = (item) => `/assets/images/${item.file}`;
+/** Christmas photos also have an 800px WebP and a JPG fallback. */
+export const thumb = (item) => (item.category === 'christmas' ? src(item).replace('.webp', '-800.webp') : null);
+export const jpg = (item) => (item.category === 'christmas' ? src(item).replace('.webp', '.jpg') : null);
+export const size = (item) => (item.category === 'christmas' ? { w: 2400, h: 1350 } : { w: item.w || 951, h: item.h || 634 });
 
-export const drivePhotos = [...glowPhotos, ...examplePhotos];
-
-const v = (slug, title, orientation, extra = {}) => ({
-  src: `/videos/${slug}.mp4`,
-  poster: `/videos/${slug}.jpg`,
-  title,
-  orientation,
-  ...extra,
-});
-
-export const driveVideos = [
-  v('warm-and-cozy-vertical', 'Warm and Cozy', 'vertical', { captions: '/videos/warm-and-cozy.en.vtt' }),
-  v('the-difference-is-in-the-details', 'The Difference Is in the Details', 'horizontal'),
-  v('warm-and-cozy', 'Warm and Cozy (wide)', 'horizontal', { captions: '/videos/warm-and-cozy.en.vtt' }),
-  v('lighting-showcase', 'Downtown holiday lights: overhead strands and wrapped columns', 'vertical'),
-  v('dji-0149', 'Drone flyover: red and white roofline with a red-wrapped tree', 'horizontal'),
-  v('dji-0153', 'Drone flyover: red and white roofline, green garage lights', 'horizontal'),
-  v('dji-0155', 'Drone flyover: royal blue roofline', 'horizontal'),
-  v('dji-0159', 'Drone flyover: cool white roofline', 'horizontal'),
-  v('dji-0162', 'Drone flyover: purple roofline on a two-story home', 'horizontal'),
-  v('dji-0169', 'Drone flyover: white roofline', 'horizontal'),
-  v('dji-0176', 'Drone flyover: red, white and blue roofline', 'horizontal'),
-];
-
-/** True when a photo belongs to a category (its main one or one listed in `also`). */
-export const inCategory = (photo, category) =>
-  category === 'all' || photo.category === category || (photo.also || []).includes(category);
+export const videos = {
+  warmCozy: {
+    title: 'Warm & Cozy: Christmas with GlowOKC',
+    src: '/assets/videos/warm-and-cozy.mp4',
+    poster: '/assets/videos/warm-and-cozy.jpg',
+    captions: '/assets/videos/warm-and-cozy.en.vtt',
+  },
+  warmCozyVertical: {
+    title: 'Warm & Cozy: Christmas with GlowOKC',
+    src: '/assets/videos/warm-and-cozy-vertical.mp4',
+    poster: '/assets/videos/warm-and-cozy-vertical.jpg',
+    captions: '/assets/videos/warm-and-cozy.en.vtt',
+    vertical: true,
+  },
+  details: {
+    title: 'The Difference Is in the Details',
+    src: '/assets/videos/the-difference-is-in-the-details.mp4',
+    poster: '/assets/videos/the-difference-is-in-the-details.jpg',
+  },
+  // Short muted loop from DJI_0153, used only behind the Christmas page hero.
+  christmasHero: { src: '/assets/videos/christmas-hero.mp4' },
+};

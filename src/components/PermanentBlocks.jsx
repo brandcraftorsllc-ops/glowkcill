@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from './Icons';
 import Collapse from './Collapse';
+import Photo, { ExampleNote } from './Photo';
 import Reveal, { fromState } from './Reveal';
 import { permanent } from '../data/site';
 
@@ -26,14 +27,10 @@ export function ColorsBlock({ block }) {
             ))}
           </ul>
         </div>
-        <img
-          src={permanent.colorsImage.src}
-          alt={permanent.colorsImage.alt}
-          loading="lazy"
-          width="1200"
-          height="900"
-          className="aspect-[4/3] w-full rounded-2xl object-cover"
-        />
+        <div>
+          <Photo item={permanent.colorsPhoto} className="aspect-[4/3] w-full rounded-2xl object-cover" />
+          <ExampleNote className="mt-2" />
+        </div>
       </div>
     </Reveal>
   );

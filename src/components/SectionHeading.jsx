@@ -1,8 +1,14 @@
 import { useInView } from '../hooks/useInView';
 import { EASE } from './Reveal';
 
+/** `sentence` is a smaller size for headings written as full sentences or questions. */
+const SIZES = {
+  display: 'max-w-[20ch] text-[32px] md:text-[44px] lg:text-[56px]',
+  sentence: 'max-w-[28ch] text-[27px] md:text-[34px] lg:text-[40px]',
+};
+
 /** Eyebrow + H2 whose words rise in one by one (0.06s stagger) + optional lead. */
-export default function SectionHeading({ eyebrow, title, lead, align = 'left', className = '', as: H = 'h2' }) {
+export default function SectionHeading({ eyebrow, title, lead, align = 'left', className = '', as: H = 'h2', size = 'sentence' }) {
   const [ref, inView] = useInView({ margin: '-80px' });
   const words = title.split(' ');
   return (
@@ -13,7 +19,7 @@ export default function SectionHeading({ eyebrow, title, lead, align = 'left', c
       <H
         ref={ref}
         aria-label={title}
-        className="max-w-[20ch] font-heading text-[32px] font-extrabold leading-[1.08] tracking-[-0.015em] md:text-[44px] lg:text-[56px]"
+        className={`font-heading font-extrabold leading-[1.12] tracking-[-0.015em] ${SIZES[size]}`}
       >
         {words.map((w, i) => (
           <span

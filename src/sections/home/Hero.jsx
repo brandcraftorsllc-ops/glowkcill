@@ -1,5 +1,6 @@
 import Button from '../../components/Button';
 import Icon from '../../components/Icons';
+import Photo from '../../components/Photo';
 import Reveal, { fromState, EASE } from '../../components/Reveal';
 import { hero } from '../../data/site';
 
@@ -90,6 +91,8 @@ const enter = (delay) => ({ onMount: true, initial: fromState({ y: 16 }), durati
 export default function Hero() {
   return (
     <section className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-night px-4 pb-20 pt-28 text-center sm:px-6">
+      <Photo item={hero.photo} alt="" eager sizes="100vw" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+      <div aria-hidden="true" className="hero-shade pointer-events-none absolute inset-0" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"

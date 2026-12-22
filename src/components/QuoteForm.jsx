@@ -1,19 +1,20 @@
 import { useRef, useState } from 'react';
 import Button from './Button';
 import Icon from './Icons';
-import { contact, PHONE, PHONE_HREF } from '../data/site';
+import { contact, DEFAULT_PLACEHOLDER, DETAILS_PLACEHOLDERS, PHONE, PHONE_HREF } from '../data/site';
 
 const EMPTY = { name: '', phone: '', email: '', location: '', propertyType: '', details: '', consent: false, website: '' };
 const FOCUS = 'focus:border-gold focus:shadow-[0_0_0_3px_rgba(247,182,58,0.15)]';
 
-export function validate(v, service) {
+export function validate(v, service, short = false) {
   const e = {};
   if (!v.name.trim()) e.name = 'Please enter your name.';
   if (v.phone.replace(/\D/g, '').length < 10) e.phone = 'Enter a phone number we can reach you at.';
+  if (!service) e.service = "Pick the service you're interested in.";
+  if (short) return e;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = 'Enter a valid email address.';
   if (!v.location.trim()) e.location = 'City or address helps us quote faster.';
   if (!v.propertyType) e.propertyType = 'Select residential or commercial.';
-  if (!service) e.service = "Pick the service you're interested in.";
   if (!v.consent) e.consent = 'Please agree so we can reply.';
   return e;
 }
@@ -53,7 +54,12 @@ function FloatingField({ id, label, value, onChange, error, type = 'text', autoC
   );
 }
 
-export default function QuoteForm({ interest, setInterest }) {
+/**
+ * The quote form. The full version is only on the Contact page.
+ * `short` (home page) asks for name, phone and service, and posts to the same handler.
+ */
+export default function QuoteForm({ initialService = '', short = false }) {
+  const [interest, setInterest] = useState(initialService);
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle');
@@ -70,11 +76,10 @@ export default function QuoteForm({ interest, setInterest }) {
     e.preventDefault();
     if (inFlight.current) return;
     if (values.website) return; // honeypot
-    const errs = validate(values, interest);
+    const errs = validate(values, interest, short);
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
-      const first = e.currentTarget.querySelector(`[name="${Object.keys(errs)[0]}"]`);
-      first?.focus();
+      [...e.currentTarget.elements].find((el) => errs[el.name])?.focus();
       return;
     }
     inFlight.current = true;
@@ -88,6 +93,7 @@ export default function QuoteForm({ interest, setInterest }) {
           ...values,
           property_type: values.propertyType,
           service_interest: interest,
+          form: short ? 'short' : 'full',
           elapsed: Date.now() - startedAt.current,
         }),
       });
@@ -105,7 +111,17 @@ export default function QuoteForm({ interest, setInterest }) {
     return (
       <div className="card-night flex flex-col items-center gap-4 p-8 text-center sm:p-12" role="status">
         <svg viewBox="0 0 52 52" className="h-16 w-16" aria-hidden="true">
-          <circle className="draw" pathLength="1" cx="26" cy="26" r="24" fill="none" stroke="#F7B63A" strokeWidth="2" style={{ animationDuration: '0.5s' }} />
+          <circle
+            className="draw"
+            pathLength="1"
+            cx="26"
+            cy="26"
+            r="24"
+            fill="none"
+            stroke="#F7B63A"
+            strokeWidth="2"
+            style={{ animationDuration: '0.5s' }}
+          />
           <path
             className="draw"
             pathLength="1"
@@ -120,7 +136,7 @@ export default function QuoteForm({ interest, setInterest }) {
         </svg>
         <h3 className="font-heading text-[22px] font-extrabold">Thanks! We got your request.</h3>
         <p className="max-w-[38ch] text-[15px] leading-[1.7] text-white/65">
-          We will call or email you soon. If you need us faster, call{' '}
+          {short ? 'We will call you soon.' : 'We will call or email you soon.'} If you need us faster, call{' '}
           <a href={PHONE_HREF} className="font-semibold text-gold">
             {PHONE}
           </a>
@@ -135,42 +151,56 @@ export default function QuoteForm({ interest, setInterest }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <FloatingField id="name" label="Full name" value={values.name} onChange={set('name')} error={errors.name} autoComplete="name" />
         <FloatingField id="phone" label="Phone" type="tel" value={values.phone} onChange={set('phone')} error={errors.phone} autoComplete="tel" />
-        <FloatingField id="email" label="Email" type="email" value={values.email} onChange={set('email')} error={errors.email} autoComplete="email" />
-        <FloatingField
-          id="location"
-          label="City or address"
-          value={values.location}
-          onChange={set('location')}
-          error={errors.location}
-          autoComplete="address-level2"
-        />
+        {short ? null : (
+          <>
+            <FloatingField
+              id="email"
+              label="Email"
+              type="email"
+              value={values.email}
+              onChange={set('email')}
+              error={errors.email}
+              autoComplete="email"
+            />
+            <FloatingField
+              id="location"
+              label="City or address"
+              value={values.location}
+              onChange={set('location')}
+              error={errors.location}
+              autoComplete="address-level2"
+            />
+          </>
+        )}
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="propertyType" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
-            Property type
-          </label>
-          <select
-            id="propertyType"
-            name="propertyType"
-            value={values.propertyType}
-            onChange={set('propertyType')}
-            aria-invalid={errors.propertyType ? 'true' : undefined}
-            style={{ colorScheme: 'dark' }}
-            className={`w-full rounded-xl border bg-surface2 px-4 py-3.5 text-[15px] text-white outline-none transition-all ${FOCUS} ${
-              errors.propertyType ? 'border-neon-red/60' : 'border-white/10'
-            }`}
-          >
-            <option value="">Choose one</option>
-            {contact.propertyTypes.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          {errors.propertyType ? <p className="mt-1.5 text-[12px] text-neon-red">{errors.propertyType}</p> : null}
-        </div>
+      <div className={`mt-4 grid gap-4 ${short ? '' : 'sm:grid-cols-2'}`}>
+        {short ? null : (
+          <div>
+            <label htmlFor="propertyType" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
+              Property type
+            </label>
+            <select
+              id="propertyType"
+              name="propertyType"
+              value={values.propertyType}
+              onChange={set('propertyType')}
+              aria-invalid={errors.propertyType ? 'true' : undefined}
+              style={{ colorScheme: 'dark' }}
+              className={`w-full rounded-xl border bg-surface2 px-4 py-3.5 text-[15px] text-white outline-none transition-all ${FOCUS} ${
+                errors.propertyType ? 'border-neon-red/60' : 'border-white/10'
+              }`}
+            >
+              <option value="">Choose one</option>
+              {contact.propertyTypes.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            {errors.propertyType ? <p className="mt-1.5 text-[12px] text-neon-red">{errors.propertyType}</p> : null}
+          </div>
+        )}
 
         <div>
           <label htmlFor="service" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
@@ -198,43 +228,47 @@ export default function QuoteForm({ interest, setInterest }) {
         </div>
       </div>
 
-      <div className="mt-4">
-        <div className="mb-1.5 flex items-center justify-between">
-          <label htmlFor="details" className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45">
-            Project details (optional)
-          </label>
-          <span className="text-[11px] text-white/35">{values.details.length}/600</span>
+      {short ? null : (
+        <div className="mt-4">
+          <div className="mb-1.5 flex items-center justify-between">
+            <label htmlFor="details" className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45">
+              Project details (optional)
+            </label>
+            <span className="text-[11px] text-white/35">{values.details.length}/600</span>
+          </div>
+          <textarea
+            id="details"
+            name="details"
+            rows={4}
+            maxLength={600}
+            value={values.details}
+            onChange={set('details')}
+            placeholder={DETAILS_PLACEHOLDERS[interest] || DEFAULT_PLACEHOLDER}
+            className={`w-full resize-none rounded-xl border border-white/10 bg-surface2 px-4 py-3 text-[15px] text-white outline-none transition-all placeholder:text-white/40 ${FOCUS}`}
+          />
         </div>
-        <textarea
-          id="details"
-          name="details"
-          rows={4}
-          maxLength={600}
-          value={values.details}
-          onChange={set('details')}
-          placeholder="Two-story brick, big oak in front, want warm white..."
-          className={`w-full resize-none rounded-xl border border-white/10 bg-surface2 px-4 py-3 text-[15px] text-white outline-none transition-all placeholder:text-white/25 ${FOCUS}`}
-        />
-      </div>
+      )}
 
       <div className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" value={values.website} onChange={set('website')} />
       </div>
 
-      <div className="mt-4">
-        <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-[1.6] text-white/60">
-          <input
-            type="checkbox"
-            name="consent"
-            checked={values.consent}
-            onChange={set('consent')}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-[#F7B63A]"
-          />
-          I agree to be contacted about my quote request.
-        </label>
-        {errors.consent ? <p className="mt-1.5 text-[12px] text-neon-red">{errors.consent}</p> : null}
-      </div>
+      {short ? null : (
+        <div className="mt-4">
+          <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-[1.6] text-white/60">
+            <input
+              type="checkbox"
+              name="consent"
+              checked={values.consent}
+              onChange={set('consent')}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#F7B63A]"
+            />
+            I agree to be contacted about my quote request.
+          </label>
+          {errors.consent ? <p className="mt-1.5 text-[12px] text-neon-red">{errors.consent}</p> : null}
+        </div>
+      )}
 
       <div className="mt-6">
         {serverError ? (
@@ -258,7 +292,9 @@ export default function QuoteForm({ interest, setInterest }) {
             </>
           )}
         </Button>
-        <p className="mt-3 text-center text-[12px] text-white/40">Free quote. No pressure, no obligation.</p>
+        <p className="mt-3 text-center text-[12px] text-white/40">
+          {short ? 'By sending this you agree to be contacted about your quote request.' : 'Free quote. No pressure, no obligation.'}
+        </p>
       </div>
     </form>
   );

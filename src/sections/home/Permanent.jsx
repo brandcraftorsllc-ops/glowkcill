@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import Accordion from '../../components/Accordion';
 import Button from '../../components/Button';
 import Icon from '../../components/Icons';
 import Reveal, { fromState } from '../../components/Reveal';
@@ -74,15 +73,6 @@ export default function Permanent() {
                 </Reveal>
               ),
             )}
-          </div>
-          <div className="mt-10">
-            <h3 className="mb-3 font-heading text-[19px] font-bold">Permanent lighting questions</h3>
-            <Accordion items={permanent.miniFaq} />
-          </div>
-          <div className="mt-8">
-            <Button to="/permanent-lighting" variant="outline" size="md">
-              Ask about permanent lighting
-            </Button>
           </div>
         </div>
       </div>

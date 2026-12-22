@@ -2,11 +2,11 @@ import Button from '../../components/Button';
 import Icon from '../../components/Icons';
 import QuoteForm from '../../components/QuoteForm';
 import Reveal, { fromState } from '../../components/Reveal';
-import { contact, PHONE, PHONE_HREF, EMAIL, FACEBOOK, SERVICE_AREA } from '../../data/site';
+import { contact, PHONE, PHONE_HREF, EMAIL, FACEBOOK, HOURS, SERVICE_AREA } from '../../data/site';
 
-export default function Contact({ interest, setInterest, page = false }) {
+export default function Contact({ initialService = '' }) {
   return (
-    <section id="contact" className={`relative overflow-hidden bg-[#0D0D12] ${page ? "pb-16 pt-[120px] md:pb-24 md:pt-[156px]" : "py-16 md:py-24 lg:py-32"}`}>
+    <section id="contact" className="relative overflow-hidden bg-[#0D0D12] pb-16 pt-[120px] md:pb-24 md:pt-[156px]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[180px]">
         <svg viewBox="0 0 1200 180" preserveAspectRatio="none" className="h-full w-full">
           <path
@@ -27,7 +27,7 @@ export default function Contact({ interest, setInterest, page = false }) {
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold sm:text-[13px]">{contact.eyebrow}</p>
           <p className="mt-4 font-script text-[36px] leading-none text-white text-glow-white lg:text-[56px]">{contact.script}</p>
           <Reveal
-            as={page ? "h1" : "h2"}
+            as="h1"
             initial={fromState({ y: 20 })}
             duration={0.7}
             className="mt-3 font-heading text-[32px] font-extrabold leading-[1.08] tracking-[-0.015em] md:text-[44px] lg:text-[56px]"
@@ -37,7 +37,7 @@ export default function Contact({ interest, setInterest, page = false }) {
         </div>
         <div className="mt-10 grid gap-6 lg:grid-cols-12 lg:gap-8">
           <Reveal initial={fromState({ y: 28 })} duration={0.7} className="order-2 lg:order-1 lg:col-span-7">
-            <QuoteForm interest={interest} setInterest={setInterest} />
+            <QuoteForm initialService={initialService} />
           </Reveal>
           <div className="order-1 flex flex-col gap-5 lg:order-2 lg:col-span-5">
             <a href={PHONE_HREF} className="group block">
@@ -62,8 +62,16 @@ export default function Contact({ interest, setInterest, page = false }) {
             </Button>
             <div className="flex items-start gap-3 border-t border-white/10 pt-5">
               <Icon name="mapPin" className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-              <p className="text-[14px] leading-[1.7] text-white/60">Serving the {SERVICE_AREA}.</p>
+              <p className="text-[14px] leading-[1.7] text-white/60">
+                GlowOKC Illuminations serves the {SERVICE_AREA}.
+              </p>
             </div>
+            {HOURS ? (
+              <div className="flex items-start gap-3">
+                <Icon name="sun" className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+                <p className="text-[14px] leading-[1.7] text-white/60">Hours: {HOURS}</p>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

@@ -3,6 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import Icon from './Icons';
 import { NAV_PAGES, SERVICE_PAGES, PHONE, PHONE_HREF } from '../data/site';
 
+/** Where "Free Quote" goes: the form on this page if there is one, otherwise Contact with this page's service selected. */
+function quoteLink(pathname) {
+  if (pathname === '/' || pathname === '/contact') return '#contact';
+  const service = pathname.match(/^\/(christmas|permanent|commercial|landscape)-lighting$/)?.[1];
+  return service ? `/contact?service=${service}` : '/contact';
+}
+
 const NAV_LINK =
   'group relative py-2 text-[12px] font-medium uppercase tracking-[0.1em] text-white/70 transition-colors hover:text-white';
 const UNDERLINE = 'absolute -bottom-0.5 left-1/2 h-[1.5px] -translate-x-1/2 bg-gold transition-all duration-200';
@@ -80,6 +87,7 @@ function MobileServices({ onNavigate }) {
 export default function Header() {
   const { pathname } = useLocation();
   const isHome = pathname === '/';
+  const quote = quoteLink(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -111,12 +119,12 @@ export default function Header() {
       >
         <div className="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
           {isHome ? (
-            <a href="#top" className="flex shrink-0 items-center" aria-label="Glow OKC Illuminations home">
-              <img src="/images/lockup.png" alt="Glow OKC Illuminations" className="h-9 w-auto sm:h-11" width="1175" height="705" />
+            <a href="#top" className="flex shrink-0 items-center" aria-label="GlowOKC Illuminations home">
+              <img src="/images/lockup.png" alt="GlowOKC Illuminations" className="h-9 w-auto sm:h-11" width="1175" height="705" />
             </a>
           ) : (
-            <Link to="/" className="flex shrink-0 items-center" aria-label="Glow OKC Illuminations home">
-              <img src="/images/lockup.png" alt="Glow OKC Illuminations" className="h-9 w-auto sm:h-11" width="1175" height="705" />
+            <Link to="/" className="flex shrink-0 items-center" aria-label="GlowOKC Illuminations home">
+              <img src="/images/lockup.png" alt="GlowOKC Illuminations" className="h-9 w-auto sm:h-11" width="1175" height="705" />
             </Link>
           )}
 
@@ -131,12 +139,12 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <a
-              href="#contact"
+            <Link
+              to={quote}
               className="gold-btn hidden items-center rounded-full px-5 py-2.5 text-[13px] font-semibold tracking-[0.04em] text-night shadow-[0_10px_30px_-12px_rgba(247,182,58,0.7)] transition-transform duration-200 hover:-translate-y-0.5 sm:inline-flex"
             >
               Free Quote
-            </a>
+            </Link>
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
@@ -160,7 +168,7 @@ export default function Header() {
         inert={!menuOpen ? true : undefined}
       >
         <div className="flex h-[72px] items-center justify-between px-4 sm:px-6">
-          <img src="/images/lockup.png" alt="Glow OKC Illuminations" className="h-9 w-auto" width="1175" height="705" />
+          <img src="/images/lockup.png" alt="GlowOKC Illuminations" className="h-9 w-auto" width="1175" height="705" />
           <button
             type="button"
             onClick={close}
@@ -191,13 +199,13 @@ export default function Header() {
             <Icon name="phone" className="h-5 w-5 text-gold" />
             {PHONE}
           </a>
-          <a
-            href="#contact"
+          <Link
+            to={quote}
             onClick={close}
             className="gold-btn flex w-full items-center justify-center rounded-full px-6 py-4 text-[15px] font-semibold tracking-[0.04em] text-night"
           >
             Free Quote
-          </a>
+          </Link>
         </div>
       </div>
     </>

@@ -9,7 +9,7 @@ const SITE_URL = (
   ''
 ).replace(/\/$/, '');
 
-const ROUTES = ['/', '/christmas-lighting', '/permanent-lighting', '/gallery', '/reviews', '/how-it-works', '/faq', '/contact'];
+const ROUTES = ['/', '/christmas-lighting', '/permanent-lighting', '/commercial-lighting', '/landscape-lighting', '/gallery', '/reviews', '/process', '/faq', '/contact'];
 
 function seoFiles() {
   return {

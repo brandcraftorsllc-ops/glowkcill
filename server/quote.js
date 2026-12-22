@@ -6,7 +6,7 @@ const SERVICES = [
   'Custom Christmas Lighting',
   'Permanent Exterior Lighting',
   'Commercial Lighting',
-  'Landscape Lighting',
+  'Landscape & Outdoor Living',
   'Not sure / multiple services',
 ];
 const PROPERTY_TYPES = ['Residential', 'Commercial'];
@@ -42,14 +42,16 @@ export function validateQuote(body) {
     details: clean(body.details, LIMITS.details),
     service: clean(body.service_interest, 60),
     consent: body.consent === true,
+    short: body.form === 'short', // home page form: name, phone and service only
   };
   const errors = {};
   if (!data.name) errors.name = 'Please enter your name.';
   if (data.phone.replace(/\D/g, '').length < 10) errors.phone = 'Enter a phone number we can reach you at.';
+  if (!SERVICES.includes(data.service)) errors.service = "Pick the service you're interested in.";
+  if (data.short) return { data, errors };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = 'Enter a valid email address.';
   if (!data.location) errors.location = 'City or address helps us quote faster.';
   if (!PROPERTY_TYPES.includes(data.propertyType)) errors.propertyType = 'Select residential or commercial.';
-  if (!SERVICES.includes(data.service)) errors.service = "Pick the service you're interested in.";
   if (!data.consent) errors.consent = 'Please agree so we can reply.';
   return { data, errors };
 }
@@ -91,14 +93,15 @@ export async function handleQuote(body, ip = 'unknown') {
     ['City or address', data.location],
     ['Property type', data.propertyType],
     ['Service interest', data.service],
-    ['Project details', data.details || '-'],
-  ];
+    ['Project details', data.details],
+    ['Form', data.short ? 'Home page (short)' : 'Contact page'],
+  ].filter(([, v]) => v);
   try {
     const transporter = nodemailer.createTransport(cfg.transport);
     await transporter.sendMail({
       from: cfg.from,
       to: cfg.to,
-      replyTo: data.email,
+      ...(data.short ? {} : { replyTo: data.email }),
       subject: `New quote request: ${data.name} (${data.service})`,
       text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
       html: `<h2>New quote request</h2><table>${rows
